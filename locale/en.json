@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Theme Studio",
+    "description": "Open Themes in the sidebar to search, filter, and favorite 16 light-and-dark themes. Select a card to compare both samples and tune the accent, corners, or Studio spacing. Choose Try across DSH for a temporary look that ends when you leave, or Apply theme to save it in this browser. Works offline. Disabling removes Studio’s appearance overrides.",
+    "detail": "docs/DETAIL.md"
+  }
+}

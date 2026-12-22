@@ -1,0 +1,17 @@
+# Generated Client and install archives (build with npm run build; pack with npm pack).
+/client.js
+*.tgz
+/dist/
+node_modules/
+coverage/
+
+# Local design notes, machine metadata, and credentials.
+/SPEC.md
+/tasks/
+.DS_Store
+._*
+.env
+.env.*
+*.pem
+*.key
+*.p12

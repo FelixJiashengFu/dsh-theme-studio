@@ -1,0 +1,89 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PRESETS } from '../src/presets.js';
+import { DEFAULT_CHOICE } from '../src/state.js';
+import { appearanceFor, previewPalette, contrastRatio, createAppearanceRuntime } from '../src/appearance.js';
+
+test('native default installs neither a color nor a structure override', () => {
+  assert.deepEqual(appearanceFor(DEFAULT_CHOICE), { tokens: null, css: '' });
+  assert.deepEqual(appearanceFor({ ...DEFAULT_CHOICE, density: 'compact' }), { tokens: null, css: '' });
+});
+
+test('the same palette populates the live token pair and the sample preview', () => {
+  for (const { id } of PRESETS.slice(1)) {
+    const value = { ...DEFAULT_CHOICE, id, accent: '#9C6400' };
+    const { tokens } = appearanceFor(value);
+    for (const mode of ['light', 'dark']) {
+      const sample = previewPalette(value, mode);
+      assert.equal(tokens['--dsw-alias-bg-base'][mode], sample.bg);
+      assert.equal(tokens['--dsw-alias-brand-primary'][mode], sample.accent);
+      assert.equal(tokens['--dsw-alias-label-primary'][mode], sample.ink);
+      assert.equal(tokens['--dsw-alias-label-primary-foreground'][mode], sample.onAccent);
+    }
+    assert.ok(Object.values(tokens).every(pair => Object.keys(pair).join() === 'light,dark'));
+  }
+});
+
+test('custom accents retain 4.5:1 on all edit surfaces and on filled buttons', () => {
+  for (const { id } of PRESETS) {
+    for (const mode of ['light', 'dark']) {
+      for (const accent of ['#000000', '#FFFFFF', '#FAFA06', '#FFD9EE', '#333333', '#00B969', '#878787']) {
+        const sample = previewPalette({ ...DEFAULT_CHOICE, id, accent }, mode);
+        for (const role of ['bg', 'surface', 'raised', 'overlay', 'rail', 'onAccent']) {
+          assert.ok(contrastRatio(sample[role], sample.accent) >= 4.5, `${id}/${mode}/${accent}/${role}`);
+        }
+      }
+    }
+  }
+});
+
+test('a native custom accent leaves all base colors and other fonts untouched', () => {
+  const { tokens, css } = appearanceFor({ ...DEFAULT_CHOICE, accent: '#D61F57' });
+  assert.ok(tokens['--dsw-alias-brand-primary']);
+  assert.ok(!tokens['--dsw-alias-bg-base']);
+  assert.ok(!tokens['--dsw-specific-sidebar-fill']);
+  assert.ok(!css.includes('font-family'));
+});
+
+test('shape choices use the host scale and pixel avoids global radius force or bitmap alteration', () => {
+  const pixel = appearanceFor({ ...DEFAULT_CHOICE, id: 'pixel' });
+  assert.match(pixel.css, /--dsw-radius-md:0px/);
+  assert.match(pixel.css, /--dsw-font-family:/);
+  assert.doesNotMatch(pixel.css, /!important|image-rendering|font-size/);
+  const roundPixel = appearanceFor({ ...DEFAULT_CHOICE, id: 'pixel', radius: 'round' });
+  assert.match(roundPixel.css, /--dsw-radius-md:20px/);
+});
+
+test('runtime only replaces its source layer after validation, and cleans its own layer and CSS', () => {
+  const layers = new Map([['other', 'outside']]);
+  const trace = [];
+  let css = '';
+  let reject = false;
+  const theme = { overrideTokens(source, tokens) {
+    if (reject) throw new Error('invalid');
+    layers.set(source, tokens);
+    trace.push(source);
+    return () => { if (layers.get(source) === tokens) layers.delete(source); };
+  } };
+  const runtime = createAppearanceRuntime(theme, value => { css = value; });
+  const pixel = { ...DEFAULT_CHOICE, id: 'pixel' };
+  const forest = { ...DEFAULT_CHOICE, id: 'forest' };
+  runtime.render(pixel);
+  assert.match(css, /--dsw-radius-md:0px/);
+  const pixelLayer = layers.get('@local/theme-studio');
+  reject = true;
+  assert.throws(() => runtime.render(forest), /invalid/);
+  assert.equal(layers.get('@local/theme-studio'), pixelLayer);
+  assert.match(css, /--dsw-radius-md:0px/);
+  reject = false;
+  runtime.render(forest);
+  runtime.render({ ...forest, density: 'spacious' });
+  assert.equal(trace.length, 2, 'density-only changes do not restack the color layer');
+  assert.notEqual(layers.get('@local/theme-studio'), pixelLayer);
+  runtime.render(DEFAULT_CHOICE);
+  assert.deepEqual([...layers.keys()], ['other']);
+  runtime.render(pixel);
+  runtime.dispose();
+  assert.deepEqual([...layers.keys()], ['other']);
+  assert.equal(css, '');
+});

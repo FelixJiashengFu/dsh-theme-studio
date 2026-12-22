@@ -1,0 +1,275 @@
+// The default swatches approximate the native DSH theme for preview; they are not an override.
+export const PRESETS = [
+  {
+    id: 'default', group: 'native',
+    light: {
+      bg: '#FFFFFF', surface: '#FFFFFF', raised: '#FFFFFF', overlay: '#E9ECF2', rail: '#F9FAFB',
+      border: '#F5F5F5', edge: '#E6E6E6', ink: '#0F1115', muted: '#61666B', accent: '#0F1115',
+      success: '#20633C', warn: '#81530F', error: '#B42126',
+    },
+    dark: {
+      bg: '#151517', surface: '#232324', raised: '#2C2C2E', overlay: '#4F5358', rail: '#1B1B1C',
+      border: '#242426', edge: '#313133', ink: '#F9FAFB', muted: '#CFD3D6', accent: '#F9FAFB',
+      success: '#6BD087', warn: '#F8BB55', error: '#FF8888',
+    },
+    copy: {
+      en: { name: 'Default', description: 'The familiar DSH light and dark appearance.' },
+      zh: { name: '默认', description: '保留熟悉的 DSH 原生浅色与深色外观。' },
+    },
+  },
+  {
+    id: 'sunset', group: 'warm',
+    light: {
+      bg: '#FFF0E3', surface: '#FFF6EE', raised: '#FBE2CD', overlay: '#FFFAF4', rail: '#F4D5BB',
+      border: '#E3BDA4', edge: '#AD7453', ink: '#351A13', muted: '#704431', accent: '#9F3C14',
+      success: '#206442', warn: '#765008', error: '#9F2535',
+    },
+    dark: {
+      bg: '#20120E', surface: '#2C1913', raised: '#3D2219', overlay: '#462B20', rail: '#301710',
+      border: '#614031', edge: '#986449', ink: '#FFECDD', muted: '#D5AE96', accent: '#FFA571',
+      success: '#7DCEA1', warn: '#F0C364', error: '#FF958F',
+    },
+    copy: {
+      en: { name: 'Sunset Warm', description: 'Apricot panels by day, warm copper over ember brown at night.' },
+      zh: { name: '暖阳橙', description: '白天是杏橙色，入夜是余烬般的棕底与暖铜色。' },
+    },
+  },
+  {
+    id: 'forest', group: 'cool',
+    light: {
+      bg: '#EEF4E6', surface: '#F7FAF2', raised: '#E3EDDA', overlay: '#FAFCF7', rail: '#D9E8CE',
+      border: '#BDCFB3', edge: '#77976E', ink: '#1C2B1F', muted: '#4E644E', accent: '#26653C',
+      success: '#1E684F', warn: '#735416', error: '#A2343D',
+    },
+    dark: {
+      bg: '#142419', surface: '#1E3123', raised: '#293D2A', overlay: '#304533', rail: '#1A2C1E',
+      border: '#3B5340', edge: '#6C8E70', ink: '#E7F1DC', muted: '#B5C8AD', accent: '#83CE94',
+      success: '#8BE0B8', warn: '#EDC774', error: '#FF9DA1',
+    },
+    copy: {
+      en: { name: 'Forest Calm', description: 'Soft moss and shaded pine for long reading sessions.' },
+      zh: { name: '森林静绿', description: '苔藓浅绿与松林深绿，适合长时间阅读。' },
+    },
+  },
+  {
+    id: 'neon', group: 'expressive',
+    light: {
+      bg: '#E7EAFC', surface: '#F3F6FF', raised: '#D7DFF7', overlay: '#F8FDFF', rail: '#C9D5F1',
+      border: '#B2C2E5', edge: '#6383BD', ink: '#172347', muted: '#45577C', accent: '#006477',
+      success: '#136449', warn: '#765012', error: '#A62F59',
+    },
+    dark: {
+      bg: '#080C22', surface: '#121631', raised: '#1A2341', overlay: '#202B4C', rail: '#0D132A',
+      border: '#34436A', edge: '#5877B0', ink: '#E7F9FF', muted: '#AEC4EB', accent: '#44DFF2',
+      success: '#65DBA4', warn: '#F6C36B', error: '#FF8FA8',
+    },
+    copy: {
+      en: { name: 'Midnight Neon', description: 'Cyan signals on periwinkle by day and midnight navy after dark.' },
+      zh: { name: '午夜霓虹', description: '白天在淡蓝紫上点一抹青色，入夜则是深海蓝与亮青色。' },
+    },
+  },
+  {
+    id: 'pixel', group: 'expressive',
+    light: {
+      bg: '#F6EFE2', surface: '#FFF9E9', raised: '#E8DFCC', overlay: '#FFFEF8', rail: '#EAE9D9',
+      border: '#515043', edge: '#241D16', ink: '#221F17', muted: '#574F42', accent: '#A50024',
+      success: '#24570A', warn: '#734A00', error: '#9F194C',
+    },
+    dark: {
+      bg: '#151710', surface: '#1F2419', raised: '#303326', overlay: '#363524', rail: '#1C1D0E',
+      border: '#6F794E', edge: '#98AD62', ink: '#F4F5D8', muted: '#BFC89B', accent: '#A0F459',
+      success: '#5BDEA1', warn: '#FFDE75', error: '#FF8D93',
+    },
+    copy: {
+      en: { name: 'Pixel Arcade', description: 'Bold outlines, cabinet-red controls, and a lime-green night mode.' },
+      zh: { name: '像素街机', description: '醒目的描边、街机红按钮，入夜换成荧屏般的青柠绿。' },
+    },
+  },
+  {
+    id: 'parchment', group: 'warm',
+    light: {
+      bg: '#F5EBD0', surface: '#FAF3DF', raised: '#EEE0BA', overlay: '#FFF8E7', rail: '#E5D9B8',
+      border: '#D2C19A', edge: '#AB8E61', ink: '#312719', muted: '#66543B', accent: '#68452A',
+      success: '#26633A', warn: '#735016', error: '#A03632',
+    },
+    dark: {
+      bg: '#2A2519', surface: '#373021', raised: '#473D29', overlay: '#4C422F', rail: '#312B1D',
+      border: '#695B40', edge: '#A28453', ink: '#F4E8CB', muted: '#CDBB96', accent: '#F2D491',
+      success: '#90D09D', warn: '#FFD175', error: '#FF988E',
+    },
+    copy: {
+      en: { name: 'Parchment', description: 'Sepia ink on old paper, with candlelit browns in dark mode.' },
+      zh: { name: '羊皮书', description: '旧纸上的深褐墨迹，入夜如烛光照亮的书页。' },
+    },
+  },
+  {
+    id: 'enamel', group: 'cool',
+    light: {
+      bg: '#F5F6F0', surface: '#FBFCF8', raised: '#DFE8FF', overlay: '#FFFFFF', rail: '#DAE3F6',
+      border: '#B9C8E2', edge: '#6888CB', ink: '#162543', muted: '#465878', accent: '#2147AE',
+      success: '#206348', warn: '#78510F', error: '#9E2D3D',
+    },
+    dark: {
+      bg: '#111C3A', surface: '#182956', raised: '#203367', overlay: '#243D72', rail: '#1B2A55',
+      border: '#3A5290', edge: '#6687CC', ink: '#F0F2FF', muted: '#BCC9EF', accent: '#A7B7FF',
+      success: '#85DDB7', warn: '#F5CA75', error: '#FFA0AA',
+    },
+    copy: {
+      en: { name: 'Enamel Blue', description: 'Porcelain whites and cobalt trim, reversed into deep blue glaze at night.' },
+      zh: { name: '珐琅蓝', description: '白瓷底衬着钴蓝边，入夜像一层深蓝釉。' },
+    },
+  },
+  {
+    id: 'rose-ink', group: 'studio',
+    light: {
+      bg: '#F2E4E9', surface: '#FAEEF1', raised: '#E8CDD9', overlay: '#FFF5F7', rail: '#E5CDDB',
+      border: '#CDAABE', edge: '#A5728C', ink: '#38232D', muted: '#695062', accent: '#882E57',
+      success: '#29654A', warn: '#775016', error: '#AB2C39',
+    },
+    dark: {
+      bg: '#2A1722', surface: '#3A1F2D', raised: '#4A283A', overlay: '#522F42', rail: '#341B29',
+      border: '#694458', edge: '#A8718C', ink: '#FCEAF0', muted: '#DAB6C7', accent: '#F4A6C3',
+      success: '#91D2A9', warn: '#F0C16B', error: '#FF938F',
+    },
+    copy: {
+      en: { name: 'Rose Ink', description: 'Pressed-rose paper and berry ink, with wine-colored shadows.' },
+      zh: { name: '玫瑰墨', description: '干玫瑰色纸面蘸着莓红墨，暗处带一点酒红。' },
+    },
+  },
+  {
+    id: 'glacier', group: 'cool',
+    light: {
+      bg: '#E9F7F8', surface: '#F3FBFA', raised: '#DFF1F0', overlay: '#FAFEFD', rail: '#D2E9EB',
+      border: '#B3D2D5', edge: '#689A9F', ink: '#183237', muted: '#435F64', accent: '#176471',
+      success: '#206D50', warn: '#78541A', error: '#A73244',
+    },
+    dark: {
+      bg: '#12272D', surface: '#19343A', raised: '#254148', overlay: '#2A4B51', rail: '#172F35',
+      border: '#41656A', edge: '#6F9C9F', ink: '#E8F7F4', muted: '#B4D1D1', accent: '#8CDDD8',
+      success: '#99DCAB', warn: '#F2C975', error: '#FFA2A5',
+    },
+    copy: {
+      en: { name: 'Glacier', description: 'Frosted aqua, blue-green slate, and clear glacial teal.' },
+      zh: { name: '冰川', description: '浅冰青与蓝绿板岩，点缀清透的冰川蓝。' },
+    },
+  },
+  {
+    id: 'graphite', group: 'studio',
+    light: {
+      bg: '#E6E8EB', surface: '#EEF0F2', raised: '#CDD2D7', overlay: '#F3F4F4', rail: '#C8CDD3',
+      border: '#AEB5BD', edge: '#7B8896', ink: '#20262D', muted: '#4D5661', accent: '#394B60',
+      success: '#225D42', warn: '#724E15', error: '#A12F3A',
+    },
+    dark: {
+      bg: '#26292C', surface: '#303438', raised: '#393D42', overlay: '#45494E', rail: '#2B3035',
+      border: '#515962', edge: '#7D8994', ink: '#ECEEF1', muted: '#BDC5CE', accent: '#CAD7E4',
+      success: '#87D3A4', warn: '#ECC67C', error: '#F99AA1',
+    },
+    copy: {
+      en: { name: 'Graphite', description: 'Low-saturation grays with a soft, brushed-steel accent.' },
+      zh: { name: '石墨', description: '低饱和的石墨灰，点缀柔和的钢蓝色。' },
+    },
+  },
+  {
+    id: 'deep-space', group: 'cool',
+    light: {
+      bg: '#ECEDF3', surface: '#F7F7FC', raised: '#E1E3EF', overlay: '#FFFFFF', rail: '#DFE2EB',
+      border: '#C7C9DF', edge: '#8589AB', ink: '#22223B', muted: '#51546B', accent: '#4543A0',
+      success: '#215F48', warn: '#775014', error: '#A42F50',
+    },
+    dark: {
+      bg: '#000000', surface: '#0C0D15', raised: '#141623', overlay: '#1E2032', rail: '#000000',
+      border: '#292C42', edge: '#52577D', ink: '#EFEFFF', muted: '#B9B9CB', accent: '#ABA4FF',
+      success: '#78D7A5', warn: '#F6C96D', error: '#FF8FAD',
+    },
+    copy: {
+      en: { name: 'Deep Space OLED', description: 'Starlight and indigo by day; a true-black canvas and rail after dark.' },
+      zh: { name: '深空 OLED', description: '白天是星光白与靛蓝，深色模式的底色与侧栏用纯黑。' },
+    },
+  },
+  {
+    id: 'aurora', group: 'expressive',
+    light: {
+      bg: '#E5F4EB', surface: '#F1FAF4', raised: '#D8EEE4', overlay: '#F8FCF6', rail: '#CFE5DE',
+      border: '#B2CEC3', edge: '#729E92', ink: '#19352D', muted: '#436159', accent: '#593C90',
+      success: '#20654A', warn: '#785012', error: '#A73454',
+    },
+    dark: {
+      bg: '#101F23', surface: '#182C30', raised: '#263839', overlay: '#293B43', rail: '#162930',
+      border: '#36565A', edge: '#658F91', ink: '#E6F4EB', muted: '#AFCDC4', accent: '#C6ABFF',
+      success: '#85DDB1', warn: '#F0C96E', error: '#FF9DB4',
+    },
+    copy: {
+      en: { name: 'Aurora', description: 'Lilac light over mint by day and a blue-green sky at night.' },
+      zh: { name: '北极光', description: '丁香紫落在白天的薄荷绿里，入夜映在蓝绿色天空上。' },
+    },
+  },
+  {
+    id: 'amber-terminal', group: 'expressive',
+    light: {
+      bg: '#FFF6CD', surface: '#FFFAE5', raised: '#F5E8B4', overlay: '#FFFDEF', rail: '#F1E0AA',
+      border: '#D8BF78', edge: '#A37A33', ink: '#362713', muted: '#634E26', accent: '#875003',
+      success: '#265F36', warn: '#784516', error: '#A32B32',
+    },
+    dark: {
+      bg: '#171308', surface: '#221B0B', raised: '#31250F', overlay: '#382B14', rail: '#1B1709',
+      border: '#55431F', edge: '#956F30', ink: '#FFE8AA', muted: '#D9BA82', accent: '#FFBC43',
+      success: '#A0CD7A', warn: '#F6D078', error: '#FF9182',
+    },
+    copy: {
+      en: { name: 'Amber Terminal', description: 'Golden paper in daylight and an amber phosphor glow on dark brown.' },
+      zh: { name: '琥珀终端', description: '白天像金黄纸页，入夜像深棕屏幕上的琥珀色荧光。' },
+    },
+  },
+  {
+    id: 'high-contrast', group: 'studio',
+    light: {
+      bg: '#FFFFFF', surface: '#FAFAFA', raised: '#E1E1E1', overlay: '#FDFDFD', rail: '#EBEBEB',
+      border: '#393939', edge: '#000000', ink: '#000000', muted: '#424242', accent: '#101010',
+      success: '#175839', warn: '#694100', error: '#991D2D',
+    },
+    dark: {
+      bg: '#090909', surface: '#151515', raised: '#212121', overlay: '#252525', rail: '#101010',
+      border: '#A8A8A8', edge: '#FFFFFF', ink: '#F9F9F9', muted: '#D7D7D7', accent: '#FFFFFF',
+      success: '#86E0A3', warn: '#FFD385', error: '#FF9E9E',
+    },
+    copy: {
+      en: { name: 'High Contrast', description: 'Black and white with clear borders and stronger contrast for secondary text.' },
+      zh: { name: '黑白高对比', description: '黑白底色、清晰边框，连次要文字也保持高对比。' },
+    },
+  },
+  {
+    id: 'sakura', group: 'warm',
+    light: {
+      bg: '#F5EBF5', surface: '#FDF4FA', raised: '#ECDCEF', overlay: '#FFF7FB', rail: '#EBD8F0',
+      border: '#D7BDDA', edge: '#AA83B0', ink: '#382942', muted: '#66506F', accent: '#754487',
+      success: '#29644F', warn: '#785318', error: '#A6314F',
+    },
+    dark: {
+      bg: '#231D30', surface: '#2E253D', raised: '#3E3051', overlay: '#493855', rail: '#2B2039',
+      border: '#634B72', edge: '#9A76A7', ink: '#F5E9F8', muted: '#CAB3D3', accent: '#DAB3EC',
+      success: '#87D3AB', warn: '#F6C97C', error: '#FF9DAE',
+    },
+    copy: {
+      en: { name: 'Sakura Mist', description: 'Pale blossom pink lifts into lilac, then settles into violet haze.' },
+      zh: { name: '樱花雾', description: '浅浅的樱粉透出丁香紫，入夜像一层紫色薄雾。' },
+    },
+  },
+  {
+    id: 'desert-dusk', group: 'warm',
+    light: {
+      bg: '#EFE5D6', surface: '#F8F1E7', raised: '#E7D7C4', overlay: '#FCF5E9', rail: '#DFD2CE',
+      border: '#C8B1A4', edge: '#9B796F', ink: '#392A28', muted: '#66524E', accent: '#714A56',
+      success: '#2A6046', warn: '#785019', error: '#A12C37',
+    },
+    dark: {
+      bg: '#2A2024', surface: '#392C2D', raised: '#4C3A36', overlay: '#50413E', rail: '#302537',
+      border: '#694F49', edge: '#AA8375', ink: '#F7E8DE', muted: '#D4B9AA', accent: '#E9BCAC',
+      success: '#91D0A1', warn: '#F3CB7F', error: '#FF9795',
+    },
+    copy: {
+      en: { name: 'Desert Dusk', description: 'Sandstone and dusty rose shaded by a mauve twilight.' },
+      zh: { name: '沙漠暮色', description: '砂岩色与灰玫瑰色相衬，笼在淡紫暮光里。' },
+    },
+  },
+];
