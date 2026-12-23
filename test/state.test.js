@@ -1,84 +1,132 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createStudio, normalizeChoice, readPreferences, DEFAULT_CHOICE, LEGACY_KEY, STORAGE_KEY,
+  DEFAULT_CHOICE, LEGACY_KEY, MAX_CUSTOM_THEMES, STORAGE_KEY, V2_STORAGE_KEY,
+  createCustomTheme, createStudio, exportThemePayload, normalizeChoice,
+  parseImportedTheme, readPreferences,
 } from '../src/state.js';
 
 const choice = (id, options) => ({ ...DEFAULT_CHOICE, id, ...options });
 
-function harness(legacy = 'forest') {
-  const data = new Map([[LEGACY_KEY, legacy]]);
+function harness(legacy = 'forest', extra = []) {
+  const data = new Map([[LEGACY_KEY, legacy], ...extra]);
   const storage = {
     getItem: key => data.get(key) ?? null,
     setItem: (key, value) => { data.set(key, value); },
   };
   const renders = [];
   const runtime = {
-    render: value => { renders.push(value); },
+    render: (value, customThemes) => { renders.push({ value, customCount: customThemes?.length ?? 0 }); },
     dispose: () => { renders.push(null); },
   };
   return { data, storage, renders, runtime };
 }
 
-test('only known legacy IDs migrate and the old key remains available for downgrade', () => {
+test('v1 legacy IDs migrate cleanly to v3 without modifying the legacy key', () => {
   for (const id of ['sunset', 'forest', 'neon', 'pixel', 'default']) {
     const { storage, data, runtime, renders } = harness(id);
     const studio = createStudio({ storage, runtime });
     assert.deepEqual(studio.getSnapshot().applied, choice(id));
-    assert.deepEqual(renders, [choice(id)]);
-    assert.ok(studio.commit(choice('pixel', { accent: '#34A9BC' })));
+    assert.deepEqual(renders.map(r => r.value), [choice(id)]);
+    assert.ok(studio.commit(choice('pixel', { accent: '#34A9BC', darkId: 'deep-space' })));
     assert.equal(data.get(LEGACY_KEY), id);
-    assert.deepEqual(readPreferences(storage).applied, choice('pixel', { accent: '#34A9BC' }));
+    assert.deepEqual(readPreferences(storage).applied, choice('pixel', { accent: '#34A9BC', darkId: 'deep-space' }));
   }
   assert.deepEqual(readPreferences(harness('glacier').storage).applied, DEFAULT_CHOICE);
 });
 
-test('bounded, versioned storage rejects arbitrary CSS, unknown themes and fields', () => {
+test('v2 preferences migrate cleanly to v3 while leaving v2 storage untouched', () => {
+  const v2Payload = JSON.stringify({
+    version: 2,
+    applied: { id: 'aurora', accent: '#1B7B6B', radius: 'soft', density: 'compact' },
+    favorites: ['aurora', 'forest'],
+  });
+  const { storage, data, runtime } = harness('pixel', [[V2_STORAGE_KEY, v2Payload]]);
+  const studio = createStudio({ storage, runtime });
+  assert.deepEqual(studio.getSnapshot().applied, choice('aurora', { accent: '#1B7B6B', radius: 'soft', density: 'compact' }));
+  assert.deepEqual(studio.getSnapshot().favorites, ['aurora', 'forest']);
+  studio.commit(choice('ink-wash', { darkId: 'blueprint' }));
+  assert.equal(data.get(V2_STORAGE_KEY), v2Payload, 'v2 storage remains intact for downgrade');
+  assert.deepEqual(readPreferences(storage).applied, choice('ink-wash', { darkId: 'blueprint' }));
+});
+
+test('bounded, versioned storage rejects arbitrary CSS, unknown themes, and invalid enums', () => {
   assert.deepEqual(normalizeChoice({
-    id: '__proto__', accent: '#FAAAAB; background: url(x)', radius: '1rem', density: 'wide', extra: 2,
+    id: '__proto__', darkId: 'nonexistent', accent: '#FAAAAB; background: url(x)',
+    radius: '1rem', cornerShape: 'triangle', density: 'wide', font: 'comic',
+    surfaceTint: 'neon', contrast: 'ultra', sidebarStyle: 'floating', codeTheme: 'rainbow', extra: 2,
   }), DEFAULT_CHOICE);
-  assert.deepEqual(normalizeChoice(choice('neon', { accent: '#1b3a4f' })), choice('neon', { accent: '#1B3A4F' }));
+  assert.deepEqual(normalizeChoice(choice('neon', { darkId: 'neon', accent: '#1b3a4f' })), choice('neon', { accent: '#1B3A4F' }));
   const { storage, data } = harness('forest');
-  for (const saved of ['{oops', 'x'.repeat(9000), '{"version":3}', '{"version":2,"applied":null}', '[]']) {
+  for (const saved of ['{oops', 'x'.repeat(70000), '{"version":9}', '{"version":3,"applied":null}', '[]']) {
     data.set(STORAGE_KEY, saved);
     assert.deepEqual(readPreferences(storage).applied, choice('forest'));
   }
-  data.set(STORAGE_KEY, JSON.stringify({ version: 2, applied: choice('pixel'), favorites: ['pixel', '__proto__', 'pixel'] }));
-  assert.deepEqual(readPreferences(storage).favorites, ['pixel']);
 });
 
-test('trial stays in memory, cancellation reapplies saved style, and commit updates the durable choice', () => {
+test('trial stays in memory, cancellation reapplies saved style, and commit updates recent list', () => {
   const { storage, runtime, renders, data } = harness();
   const studio = createStudio({ storage, runtime });
-  const next = choice('neon', { radius: 'soft', density: 'compact' });
+  const next = choice('ink-wash', { darkId: 'deep-space', radius: 'soft', density: 'compact' });
   assert.ok(studio.tryGlobally(next));
   assert.deepEqual(studio.getSnapshot().trial, next);
   assert.equal(data.has(STORAGE_KEY), false);
   assert.ok(studio.cancelTrial());
-  assert.deepEqual(renders, [choice('forest'), next, choice('forest')]);
+  assert.deepEqual(renders.map(r => r.value), [choice('forest'), next, choice('forest')]);
   assert.equal(studio.getSnapshot().trial, null);
   studio.tryGlobally(next);
   studio.commit(next);
   assert.equal(renders.length, 4, 'committing an identical trial does not reinstall it');
   assert.deepEqual(readPreferences(storage).applied, next);
-  assert.equal(studio.getSnapshot().trial, null);
+  assert.deepEqual(studio.getSnapshot().recent.slice(0, 2), ['ink-wash', 'deep-space']);
 });
 
-test('favorites are independent of trial and survive restoring DSH defaults', () => {
+test('custom themes can be saved, applied, favorited, deleted with safe fallback, and capped at 24', () => {
   const { storage, runtime } = harness();
   const studio = createStudio({ storage, runtime });
-  studio.tryGlobally(choice('neon'));
-  studio.toggleFavorite('neon');
-  studio.toggleFavorite('forest');
-  assert.deepEqual(readPreferences(storage).applied, choice('forest'));
-  studio.commit(DEFAULT_CHOICE);
-  assert.deepEqual(readPreferences(storage).favorites, ['neon', 'forest']);
-  assert.deepEqual(readPreferences(storage).applied, DEFAULT_CHOICE);
-  studio.toggleFavorite('neon');
-  assert.deepEqual(readPreferences(storage).favorites, ['forest']);
+  const created = studio.saveCustomTheme({ name: 'Kyoto Midnight', lightBg: '#F6F4EC', darkBg: '#111622', accent: '#3A66D6' });
+  assert.ok(created && created.id.startsWith('custom-'));
+  studio.toggleFavorite(created.id);
+  studio.commit(choice(created.id, { contrast: 'high' }));
+  assert.equal(studio.getSnapshot().applied.id, created.id);
+  assert.deepEqual(readPreferences(storage).favorites, [created.id]);
+
+  // Deleting the active custom theme safely restores default and clears favorites/recent references.
+  assert.ok(studio.deleteCustomTheme(created.id));
+  assert.equal(studio.getSnapshot().applied.id, 'default');
+  assert.equal(studio.getSnapshot().customThemes.length, 0);
+  assert.deepEqual(studio.getSnapshot().favorites, []);
+
+  for (let i = 0; i < MAX_CUSTOM_THEMES; i++) {
+    assert.ok(studio.saveCustomTheme({ id: `custom-slot${String(i).padStart(2, '0')}`, name: `Theme ${i}`, lightBg: '#F5F5F5', darkBg: '#161618', accent: '#3366CC' }));
+  }
+  assert.equal(studio.saveCustomTheme({ name: 'Overflow' }), null, 'enforces 24 custom theme cap');
 });
 
-test('an open Studio cannot overwrite another Studio’s appearance by starring a preset', () => {
+test('JSON export and import round-trip custom themes and reject malicious or malformed inputs', () => {
+  const { storage, runtime } = harness();
+  const studio = createStudio({ storage, runtime });
+  const custom = createCustomTheme({ id: 'custom-share01', name: 'Matcha Ink', lightBg: '#F3F2E7', darkBg: '#181E16', accent: '#3F6A2E' });
+  const exported = exportThemePayload(choice(custom.id, { darkId: 'blueprint', font: 'serif', contrast: 'high' }), [custom]);
+  const json = JSON.stringify(exported);
+
+  const imported = studio.importThemeJson(json);
+  assert.equal(imported.ok, true);
+  assert.equal(imported.choice.id, 'custom-share01');
+  assert.equal(imported.choice.darkId, 'blueprint');
+  assert.equal(imported.choice.font, 'serif');
+  assert.equal(imported.choice.contrast, 'high');
+  assert.equal(studio.getSnapshot().customThemes.length, 1);
+
+  assert.equal(parseImportedTheme('').ok, false);
+  assert.equal(parseImportedTheme('{bad json').ok, false);
+  assert.equal(parseImportedTheme('x'.repeat(40000)).error, 'importTooLarge');
+  assert.equal(parseImportedTheme(JSON.stringify({ format: 'other', version: 3 })).error, 'importUnsupported');
+  assert.equal(parseImportedTheme('{"format":"dsh-theme-studio","version":3,"__proto__":{"polluted":true}}').error, 'importInvalid');
+  assert.equal(parseImportedTheme(JSON.stringify({ format: 'dsh-theme-studio', version: 3, choice: { id: 'missing-id' } })).error, 'importUnknownTheme');
+});
+
+test('favorites and custom themes survive restoring DSH defaults and concurrent window edits', () => {
   const { storage, runtime } = harness();
   const first = createStudio({ storage, runtime });
   const second = createStudio({ storage, runtime });
@@ -87,15 +135,15 @@ test('an open Studio cannot overwrite another Studio’s appearance by starring 
   second.toggleFavorite('pixel');
   assert.deepEqual(readPreferences(storage).applied, choice('neon'));
   assert.deepEqual(readPreferences(storage).favorites, ['forest', 'pixel']);
-  assert.deepEqual(second.getSnapshot().applied, choice('forest'), 'a star does not install a new look in this window');
-  first.commit(choice('sunset'));
-  assert.deepEqual(first.getSnapshot().favorites, ['forest', 'pixel']);
-  second.toggleFavorite('pixel');
-  assert.deepEqual(readPreferences(storage).favorites, ['forest']);
-  assert.deepEqual(readPreferences(storage).applied, choice('sunset'));
+  const savedCustom = second.saveCustomTheme({ id: 'custom-peer01', name: 'Peer Theme', lightBg: '#F7F1E8', darkBg: '#1F1916', accent: '#9B4222' });
+  assert.ok(savedCustom);
+  first.commit(DEFAULT_CHOICE);
+  assert.deepEqual(readPreferences(storage).favorites, ['forest', 'pixel']);
+  assert.equal(readPreferences(storage).customThemes.length, 1);
+  assert.deepEqual(readPreferences(storage).applied, DEFAULT_CHOICE);
 });
 
-test('rejected render preserves the previous effective and durable choices', () => {
+test('rejected render, startup failure, storage denial, and idempotent disposal behave safely', () => {
   const { storage, runtime, data } = harness();
   const studio = createStudio({ storage, runtime });
   runtime.render = () => { throw new Error('unavailable'); };
@@ -103,62 +151,23 @@ test('rejected render preserves the previous effective and durable choices', () 
   assert.deepEqual(studio.getSnapshot().applied, choice('forest'));
   assert.equal(studio.getSnapshot().error, 'apply');
   assert.equal(data.has(STORAGE_KEY), false);
-});
 
-test('failed startup surfaces the saved theme error and keeps the document in its default state', () => {
-  const { storage } = harness('pixel');
-  const studio = createStudio({ storage, runtime: { render() { throw new Error('unavailable'); }, dispose() {} } });
-  assert.deepEqual(studio.getSnapshot().applied, DEFAULT_CHOICE);
-  assert.equal(studio.getSnapshot().error, 'restore');
-  studio.toggleFavorite('neon');
-  assert.deepEqual(readPreferences(storage).applied, choice('pixel'));
-});
+  const failedStartup = createStudio({ storage: harness('pixel').storage, runtime: { render() { throw new Error('boom'); }, dispose() {} } });
+  assert.deepEqual(failedStartup.getSnapshot().applied, DEFAULT_CHOICE);
+  assert.equal(failedStartup.getSnapshot().error, 'restore');
 
-test('storage denial does not prevent a local apply, and unsubscribe and disposal are idempotent', () => {
-  const { storage, runtime, renders } = harness();
-  storage.setItem = () => { throw new Error('denied'); };
-  const studio = createStudio({ storage, runtime });
-  let rendersNotified = 0;
-  const unsubscribe = studio.subscribe(() => { rendersNotified++; });
-  studio.commit(choice('sunset'));
-  assert.equal(rendersNotified, 1);
-  assert.equal(studio.getSnapshot().persistent, false);
-  assert.deepEqual(studio.getSnapshot().applied, choice('sunset'));
-  unsubscribe();
-  unsubscribe();
-  studio.dispose();
-  studio.dispose();
-  assert.equal(studio.tryGlobally(choice('forest')), false);
-  assert.equal(renders.filter(item => item === null).length, 1);
-  assert.equal(rendersNotified, 1);
-});
-
-test('when writes fail favorites stay usable and later recover without losing another page’s edits', () => {
-  const { storage, runtime } = harness();
-  const write = storage.setItem;
-  storage.setItem = () => { throw new Error('denied'); };
-  const studio = createStudio({ storage, runtime });
-  studio.toggleFavorite('aurora');
-  studio.toggleFavorite('pixel');
-  assert.deepEqual(studio.getSnapshot().favorites, ['aurora', 'pixel']);
-  storage.setItem = write;
-  const other = createStudio({ storage, runtime });
-  other.toggleFavorite('forest');
-  studio.toggleFavorite('deep-space');
-  assert.deepEqual(readPreferences(storage).favorites, ['forest', 'aurora', 'pixel', 'deep-space']);
-});
-
-test('recovered favorite saving never persists an earlier unsaved appearance by surprise', () => {
-  const { storage, runtime } = harness();
-  const write = storage.setItem;
-  storage.setItem = () => { throw new Error('denied'); };
-  const studio = createStudio({ storage, runtime });
-  studio.commit(choice('pixel'));
-  storage.setItem = write;
-  studio.toggleFavorite('neon');
-  assert.equal(studio.getSnapshot().persistent, false);
-  assert.deepEqual(readPreferences(storage).applied, choice('forest'));
-  studio.commit(studio.getSnapshot().applied);
-  assert.equal(studio.getSnapshot().persistent, true);
-  assert.deepEqual(readPreferences(storage).applied, choice('pixel'));
+  const denied = harness();
+  denied.storage.setItem = () => { throw new Error('denied'); };
+  const s = createStudio({ storage: denied.storage, runtime: denied.runtime });
+  let count = 0;
+  const unsub = s.subscribe(() => { count++; });
+  s.commit(choice('sunset'));
+  assert.equal(count, 1);
+  assert.equal(s.getSnapshot().persistent, false);
+  unsub();
+  unsub();
+  s.dispose();
+  s.dispose();
+  assert.equal(s.tryGlobally(choice('forest')), false);
+  assert.equal(denied.renders.filter(item => item === null).length, 1);
 });

@@ -11,8 +11,7 @@ import { LEGACY_KEY, STORAGE_KEY } from '../src/state.js';
 const root = new URL('../', import.meta.url);
 const read = name => readFile(new URL(name, root), 'utf8');
 
-test('the packed Client is a lazy factory for the manifest package name', async () => {
-  // Assert the loader contract without standing in for React or a browser.
+test('the packed Client is a lazy factory for the manifest package name with zero dependencies', async () => {
   execFileSync(process.execPath, [fileURLToPath(new URL('scripts/build.mjs', root))]);
   const manifest = JSON.parse(await read('package.json'));
   const loaded = [];
@@ -20,6 +19,7 @@ test('the packed Client is a lazy factory for the manifest package name', async 
   assert.equal(loaded.length, 1);
   assert.equal(loaded[0].id, manifest.name);
   assert.equal(typeof loaded[0].factory, 'function');
+  assert.equal(manifest.version, '3.0.0');
   assert.equal(manifest.exports['./client'], './client.js');
   assert.equal(Object.keys(manifest.dependencies ?? {}).length, 0);
 });
@@ -67,8 +67,9 @@ test('the original slot keys are registered and removing the plugin disposes its
   assert.equal(original.id, 'pixel');
   assert.match(appearance, /--dsw-radius-md/);
   assert.ok(panelMounted);
-  studio.tryGlobally({ id: 'aurora' });
-  assert.equal(studio.getSnapshot().trial.id, 'aurora');
+  studio.tryGlobally({ id: 'ink-wash', darkId: 'deep-space' });
+  assert.equal(studio.getSnapshot().trial.id, 'ink-wash');
+  assert.equal(studio.getSnapshot().trial.darkId, 'deep-space');
   pageHide();
   assert.equal(studio.getSnapshot().trial, null);
   assert.deepEqual(studio.getSnapshot().applied, original);
@@ -83,7 +84,7 @@ test('the original slot keys are registered and removing the plugin disposes its
   assert.equal(slots.size, 0);
 });
 
-test('both installed locales point at a single portable illustration', async () => {
+test('both installed locales point at a single portable illustration with strict SVG hygiene', async () => {
   for (const language of ['zh', 'en']) {
     const { meta } = JSON.parse(await read(`locale/${language}.json`));
     assert.ok(meta.title && meta.description);

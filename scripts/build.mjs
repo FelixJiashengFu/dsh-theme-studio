@@ -7,17 +7,18 @@ const read = name => readFile(new URL(name, root), 'utf8');
 const manifest = JSON.parse(await read('package.json'));
 if (manifest.name !== PACKAGE_ID) throw new Error(`The override owner must be ${manifest.name}`);
 const css = await read('src/studio.css');
-const order = ['presets', 'state', 'appearance', 'messages', 'controls', 'preview', 'page', 'entry'];
+const order = ['presets', 'color', 'state', 'appearance', 'messages', 'controls', 'preview', 'page', 'entry'];
 
 // These Client units use top-level named imports and exported const/functions
 // only. Inline in dependency order into one DSH factory (no runtime loader/CDN).
 const units = [];
 for (const name of order) {
   const source = await read(`src/${name}.js`);
-  const inner = source.replace(/^import \{[^\n]+\} from '\.\/([\w-]+)\.js';\n/gm, (_line, dep) => {
+  const inner = source.replace(/^import \{[^}]+\} from '\.\/([\w-]+)\.js';\n/gm, (_line, dep) => {
     if (!order.slice(0, order.indexOf(name)).includes(dep)) throw new Error(`Invalid dependency: ${name} → ${dep}`);
     return '';
   }).replace(/^export (?=(const|function) )/gm, '');
+  if (/^import\s/m.test(inner)) throw new Error(`Unresolved import left in src/${name}.js`);
   units.push(`\n// src/${name}.js\n${inner.trimEnd()}\n`);
 }
 

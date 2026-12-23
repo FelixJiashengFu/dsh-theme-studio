@@ -5,7 +5,8 @@ import { PRESETS } from '../src/presets.js';
 const ids = [
   'default', 'sunset', 'forest', 'neon', 'pixel', 'parchment', 'enamel', 'rose-ink',
   'glacier', 'graphite', 'deep-space', 'aurora', 'amber-terminal', 'high-contrast',
-  'sakura', 'desert-dusk',
+  'sakura', 'desert-dusk', 'kyoto-matcha', 'nordic-fjord', 'terracotta', 'lavender-dusk',
+  'monokai-craft', 'cyber-jade', 'blueprint', 'ink-wash',
 ];
 const groups = ['cool', 'expressive', 'native', 'studio', 'warm'];
 const modes = ['light', 'dark'];
@@ -13,8 +14,6 @@ const surfaces = ['bg', 'surface', 'raised', 'overlay', 'rail'];
 const statusColors = ['success', 'warn', 'error'];
 const paletteKeys = [...surfaces, 'border', 'edge', 'ink', 'muted', 'accent', ...statusColors].sort();
 
-// WCAG relative luminance and contrast ratio for opaque sRGB colors:
-// https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map((start) => {
     const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
@@ -35,22 +34,23 @@ function assertContrast(preset, mode, foreground, background, minimum = 4.5) {
   assert.ok(ratio >= minimum, `${preset.id}/${mode} ${foreground} on ${background}: ${ratio.toFixed(3)} < ${minimum}`);
 }
 
-test('ships exactly the ordered 16 preset IDs, retaining all five existing IDs', () => {
+test('ships all 24 ordered preset IDs, preserving all 16 existing IDs in exact order', () => {
   assert.ok(Array.isArray(PRESETS));
   assert.deepEqual(PRESETS.map(({ id }) => id), ids);
   assert.equal(PRESETS[0].group, 'native');
   assert.deepEqual([...new Set(PRESETS.map(({ group }) => group))].sort(), groups);
 });
 
-test('gives every preset distinct, nonempty English and Chinese names and descriptions', () => {
+test('gives every preset distinct, nonempty English and Chinese names, descriptions, and search tags', () => {
   for (const [locale, script] of [['en', /[A-Za-z]/], ['zh', /\p{Script=Han}/u]]) {
     const names = new Set();
     const descriptions = new Set();
 
-    for (const { id, copy } of PRESETS) {
+    for (const { id, copy, tags } of PRESETS) {
       const { name, description } = copy[locale];
       assert.match(name, script, `${id}/${locale} name must be localized`);
       assert.match(description, script, `${id}/${locale} description must be localized`);
+      assert.ok(Array.isArray(tags) && tags.length >= 3, `${id} should include search tags`);
       names.add(name.trim().toLowerCase());
       descriptions.add(description.trim().toLowerCase());
     }

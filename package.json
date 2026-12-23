@@ -1,9 +1,9 @@
 {
   "name": "@local/theme-studio",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Preview, customize and apply bilingual light and dark themes for DeepSeek Harness.",
+  "description": "Full-surface bilingual Theme Studio for DeepSeek Harness: 24 light/dark presets, split day/night pairing, custom WCAG palette creator, syntax highlighting, and JSON/CSS export.",
   "engines": { "dsh": "^0.3.0-rc.4" },
   "exports": {
     ".": "./index.js",

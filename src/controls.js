@@ -9,6 +9,18 @@ export function glyph(name, size = 16, filled = false) {
     next: 'M4 12h15m-5-5 5 5-5 5',
     close: 'm6 6 12 12M18 6 6 18',
     swatches: 'M4 6h16v12H4z M9 6v12 M14 6v12',
+    undo: 'M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+    redo: 'M15 14l5-5-5-5 M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+    dice: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z M9 9h.01 M15 9h.01 M12 12h.01 M9 15h.01 M15 15h.01',
+    copy: 'M9 9h10v11H9z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+    download: 'M12 3v12m0 0-4-4m4 4 4-4M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1',
+    upload: 'M12 15V3m0 0-4 4m4-4 4 4M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1',
+    plus: 'M12 5v14M5 12h14',
+    trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
+    sunMoon: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z M12 3v18',
+    code: 'm8 8-4 4 4 4m8-8 4 4-4 4m-3-9-2 10',
+    sliders: 'M4 7h16M4 17h16M9 4v6M15 14v6',
+    chevronDown: 'm6 9 6 6 6-6',
   };
   return h('svg', {
     width: size, height: size, viewBox: '0 0 24 24', fill: filled ? 'currentColor' : 'none',
@@ -23,7 +35,7 @@ export function PanelIcon({ size = 20 }) {
 
 export function studioButton(label, { variant = '', icon, ...props } = {}) {
   return h('button', { type: 'button', className: `tsw__button${variant ? ` tsw__button--${variant}` : ''}`, ...props },
-    icon && glyph(icon), label);
+    icon && glyph(icon, variant === 'compact' ? 14 : 16), label);
 }
 
 export function Segment({ label, value, options, onChange, variant = '', legend = false }) {

@@ -1,35 +1,123 @@
+import { PALETTE_SURFACES, applySurfaceTransforms, blendHex, contrastRatio, deriveShikiTokens, hexWithAlpha, tuneAccent, wcagGrade } from './color.js';
 import { normalizeChoice, presetFor } from './state.js';
 
 export const PACKAGE_ID = '@local/theme-studio';
 export const MODES = ['light', 'dark'];
-const paletteSurfaces = ['bg', 'surface', 'raised', 'overlay', 'rail'];
 
-// CSS aliases in the rc.4 theme sheet and layout sidebar. No selectors into a plugin or slot.
-const colorAliases = {
+// Official DSH 0.3.0-rc.4 --dsw-* tokens from design-platform.css & base.css.
+// Every token carries both light and dark values via ctx.theme.overrideTokens.
+const fullSurfaceAliases = {
   '--dsw-alias-bg-base': 'bg',
   '--dsw-alias-bg-layer-1': 'surface',
   '--dsw-alias-bg-layer-2': 'raised',
   '--dsw-alias-bg-layer-3': 'overlay',
   '--dsw-alias-bg-overlay': 'overlay',
-  '--dsw-alias-border-l1': 'border',
+  '--dsw-alias-bg-module-platform': 'raised',
+  '--dsw-alias-bg-multi-select': 'accentSoft',
+  '--dsw-alias-card-fill': 'surface',
+  '--dsw-alias-card-fill-hover': 'raised',
+  '--dsw-alias-card-tile-fill': 'cardTile',
+  '--dsw-alias-settings-card-fill': 'surface',
+  '--dsw-alias-settings-card-stroke': 'border',
+  '--dsw-alias-border-l1': 'borderSoft',
   '--dsw-alias-border-l2': 'border',
+  '--dsw-alias-border-l2-darkmode-thin': 'borderSoft',
   '--dsw-alias-border-l3': 'border',
   '--dsw-alias-border-l4': 'edge',
   '--dsw-alias-label-primary': 'ink',
+  '--dsw-alias-label-primary-bluish': 'ink',
+  '--dsw-alias-label-primary-dimmed': 'inkDimmed',
   '--dsw-alias-label-secondary': 'muted',
+  '--dsw-alias-label-tertiary': 'muted',
+  '--dsw-alias-label-caption': 'muted',
+  '--dsw-alias-menu-icon': 'ink',
+  '--dsw-alias-interactive-bg-hover': 'hoverBg',
+  '--dsw-alias-interactive-bg-active': 'activeBg',
+  '--dsw-alias-interactive-bg-hover-solid': 'raised',
+  '--dsw-alias-turn-trigger-bg': 'surface',
+  '--dsw-alias-turn-trigger-bg-hover': 'raised',
+  '--dsw-alias-button-elevated-fill': 'surface',
+  '--dsw-alias-button-floating-fill': 'surface',
+  '--dsw-alias-button-floating-hover': 'raised',
+  '--dsw-alias-button-primary-dimmed': 'raised',
+  '--dsw-alias-markdown-code-block': 'codeBg',
+  '--dsw-alias-markdown-code-block-banner': 'codeBanner',
+  '--dsw-alias-markdown-inline-code': 'inlineCodeBg',
+  '--dsw-alias-markdown-tag': 'raised',
+  '--dsw-alias-markdown-code-segment-selected': 'surface',
+  '--dsw-alias-markdown-code-segment-unselected': 'raised',
+  '--dsw-alias-scrollbar-bg-l1': 'scrollThumb',
+  '--dsw-alias-scrollbar-bg-l2': 'scrollThumb',
+  '--dsw-alias-scrollbar-hover-l1': 'scrollHover',
+  '--dsw-alias-scrollbar-hover-l2': 'scrollHover',
   '--dsw-alias-state-success-primary': 'success',
+  '--dsw-alias-state-success-secondary': 'success',
+  '--dsw-alias-state-success-tertiary': 'successSoft',
   '--dsw-alias-state-warn-primary': 'warn',
+  '--dsw-alias-state-warn-secondary': 'warn',
+  '--dsw-alias-state-warn-tertiary': 'warnSoft',
+  '--dsw-alias-state-warn-label': 'warn',
   '--dsw-alias-state-error-primary': 'error',
+  '--dsw-alias-state-error-secondary': 'error',
   '--dsw-alias-state-idle-primary': 'muted',
+  '--dsw-alias-toast-bg': 'toastBg',
+  '--dsw-alias-toast-label': 'toastLabel',
+  '--dsw-alias-toast-action': 'toastAction',
+  '--dsw-alias-tooltip-bg': 'toastBg',
+  '--dsw-alias-tooltip-label': 'toastLabel',
+  '--dsw-specific-bubble': 'bubble',
+  '--dsw-specific-bubble-highlight': 'bubbleHighlight',
+  '--dsw-specific-input-major': 'surface',
+  '--dsw-specific-login-input': 'surface',
+  '--dsw-specific-selector': 'raised',
+  '--dsw-specific-tip': 'raised',
+  '--dsw-menu-surface-fill': 'menuSurface',
+  '--dsw-specific-menu': 'menuSurface',
+  '--dsw-alias-menu-group-header-fill': 'overlay',
   '--dsw-specific-sidebar-fill': 'rail',
+  '--dsw-specific-sidebar-tint': 'rail',
+  '--dsw-specific-sidebar-nav-item-active': 'sidebarActive',
+  '--dsw-specific-sidebar-glass-fill': 'sidebarGlass',
+  '--dsw-specific-sidebar-glass-hover': 'sidebarGlassHover',
+  '--dsw-specific-sidebar-glass-collapsed-hover': 'hoverBg',
 };
 
 const accentAliases = {
   '--dsw-alias-brand-primary': 'accent',
   '--dsw-alias-brand-text': 'accent',
+  '--dsw-alias-brand-primary-invert': 'accent',
+  '--dsw-alias-link': 'accent',
   '--dsw-focus-ring-color': 'accent',
   '--dsw-alias-label-primary-foreground': 'onAccent',
+  '--dsw-alias-label-on-color': 'onAccent',
+  '--dsw-alias-button-primary-fill': 'accent',
   '--dsw-alias-button-primary-hover': 'accentHover',
+  '--dsw-alias-button-info-fill': 'accent',
+  '--dsw-alias-button-info-hover': 'accentHover',
+  '--dsw-alias-button-ghost-active-border': 'accent',
+  '--dsw-alias-button-ghost-active-fill': 'accentSoft',
+  '--dsw-alias-button-ghost-active-hover': 'accentMid',
+  '--dsw-alias-border-selected': 'accent',
+  '--dsw-alias-appearance-selected-border': 'accent',
+  '--dsw-alias-appearance-selected-fill': 'accentSoft',
+  '--dsw-alias-interactive-bg-hover-accent': 'accentSoft',
+  '--dsw-alias-markdown-citation': 'accentSoft',
+  '--dsw-alias-state-business-primary': 'accent',
+  '--dsw-alias-state-business-tertiary': 'accentSoft',
+  '--dsw-alias-trajectory-accent': 'accent',
+  '--dsw-specific-sidebar-nav-item-active-accent': 'accentSoft',
+};
+
+const shikiAliases = {
+  '--shiki-token-constant': 'constant',
+  '--shiki-token-string': 'string',
+  '--shiki-token-comment': 'comment',
+  '--shiki-token-keyword': 'keyword',
+  '--shiki-token-parameter': 'parameter',
+  '--shiki-token-function': 'function',
+  '--shiki-token-string-expression': 'stringExpression',
+  '--shiki-token-punctuation': 'punctuation',
+  '--shiki-token-link': 'link',
 };
 
 const radiusScales = {
@@ -39,66 +127,105 @@ const radiusScales = {
 };
 const radiusNames = ['xs', 'sm', 'md', 'lg', 'xl', 'panel'];
 
-function hexChannels(hex) {
-  return [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16));
+const cornerShapes = {
+  smooth: 'superellipse(1.5)',
+  squircle: 'superellipse(2)',
+  bevel: 'bevel',
+};
+
+const fontStacks = {
+  sans: '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+  serif: '"Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif',
+  mono: 'ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace',
+};
+
+export function modePresetId(choice, mode) {
+  return mode === 'dark' && choice.darkId ? choice.darkId : choice.id;
 }
 
-function luminanceOf(hex) {
-  const rgb = hexChannels(hex).map(channel => {
-    const value = channel / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+export function resolvedCodeTheme(choice) {
+  if (choice.codeTheme !== 'auto') return choice.codeTheme;
+  return (choice.id !== 'default' || choice.darkId !== null) ? 'harmonized' : 'auto';
 }
 
-// WCAG 2.2 relative luminance for opaque sRGB: https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
-export function contrastRatio(a, b) {
-  const first = luminanceOf(a);
-  const second = luminanceOf(b);
-  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
-}
-
-function blendHex(a, b, ratio) {
-  const toward = hexChannels(b);
-  return '#' + hexChannels(a).map((channel, index) =>
-    Math.round(channel + (toward[index] - channel) * ratio).toString(16).padStart(2, '0')).join('').toUpperCase();
-}
-
-function tuneAccent(seed, palette, mode) {
+export function previewPalette(value, mode, customThemes = []) {
+  const choice = normalizeChoice(value, customThemes);
+  const preset = presetFor(modePresetId(choice, mode), customThemes);
+  const transformed = applySurfaceTransforms(preset[mode], mode, choice);
   const onAccent = mode === 'light' ? '#FFFFFF' : '#000000';
-  const toward = mode === 'light' ? '#000000' : '#FFFFFF';
-  const backgrounds = [luminanceOf(onAccent), ...paletteSurfaces.map(key => luminanceOf(palette[key]))];
-  const limit = mode === 'light'
-    ? (Math.min(...backgrounds) + 0.05) / 4.5 - 0.05
-    : 4.5 * (Math.max(...backgrounds) + 0.05) - 0.05;
-  // Keep as much of the requested sRGB color as possible, darkening/lightening in small steps only as needed.
-  for (let step = 0; step <= 32; step++) {
-    const candidate = blendHex(seed, toward, step / 32);
-    const level = luminanceOf(candidate);
-    if (mode === 'light' ? level <= limit : level >= limit) return candidate;
-  }
-  return toward;
-}
-
-export function previewPalette(value, mode) {
-  const choice = normalizeChoice(value);
-  const palette = presetFor(choice.id)[mode];
-  const onAccent = mode === 'light' ? '#FFFFFF' : '#000000';
-  const accent = choice.accent ? tuneAccent(choice.accent, palette, mode) : palette.accent;
+  const accentMin = choice.contrast === 'high' ? 5.5 : 4.5;
+  const accent = choice.accent ? tuneAccent(choice.accent, transformed, mode, accentMin) : transformed.accent;
   const accentHover = blendHex(accent, mode === 'light' ? '#000000' : '#FFFFFF', 0.12);
-  return { ...palette, accent, accentHover, onAccent };
+  const isLight = mode === 'light';
+  const codeBg = blendHex(transformed.surface, transformed.bg, isLight ? 0.52 : 0.65);
+  const codeStyle = resolvedCodeTheme(choice);
+  const shiki = deriveShikiTokens({ ...transformed, accent }, mode, codeBg, codeStyle === 'auto' ? 'harmonized' : codeStyle);
+
+  return {
+    ...transformed,
+    accent,
+    accentHover,
+    onAccent,
+    accentSoft: hexWithAlpha(accent, isLight ? 0.12 : 0.2),
+    accentMid: hexWithAlpha(accent, isLight ? 0.2 : 0.3),
+    borderSoft: hexWithAlpha(transformed.border, isLight ? 0.58 : 0.52),
+    inkDimmed: blendHex(transformed.ink, transformed.muted, 0.28),
+    hoverBg: hexWithAlpha(transformed.ink, isLight ? 0.06 : 0.09),
+    activeBg: hexWithAlpha(transformed.ink, isLight ? 0.11 : 0.16),
+    bubble: blendHex(transformed.raised, accent, isLight ? 0.08 : 0.11),
+    bubbleHighlight: blendHex(transformed.raised, accent, isLight ? 0.18 : 0.22),
+    codeBg,
+    codeBanner: blendHex(transformed.raised, transformed.surface, 0.45),
+    inlineCodeBg: blendHex(transformed.raised, transformed.bg, 0.35),
+    menuSurface: hexWithAlpha(transformed.overlay, isLight ? 0.94 : 0.92),
+    cardTile: hexWithAlpha(transformed.surface, isLight ? 0.72 : 0.58),
+    sidebarActive: blendHex(transformed.surface, accent, isLight ? 0.08 : 0.14),
+    sidebarGlass: hexWithAlpha(transformed.surface, isLight ? 0.64 : 0.24),
+    sidebarGlassHover: hexWithAlpha(transformed.surface, isLight ? 0.84 : 0.34),
+    scrollThumb: blendHex(transformed.edge, transformed.border, 0.45),
+    scrollHover: transformed.edge,
+    successSoft: blendHex(transformed.bg, transformed.success, isLight ? 0.12 : 0.18),
+    warnSoft: blendHex(transformed.bg, transformed.warn, isLight ? 0.14 : 0.2),
+    toastBg: isLight ? transformed.ink : transformed.overlay,
+    toastLabel: isLight ? transformed.bg : transformed.ink,
+    toastAction: isLight ? blendHex(accent, '#FFFFFF', 0.44) : accent,
+    shiki,
+  };
+}
+
+export function evaluateContrast(value, mode, customThemes = []) {
+  const palette = previewPalette(value, mode, customThemes);
+  const minSurface = fg => Math.min(...PALETTE_SURFACES.map(surface => contrastRatio(fg, palette[surface])));
+  const text = minSurface(palette.ink);
+  const muted = minSurface(palette.muted);
+  const accent = minSurface(palette.accent);
+  const button = contrastRatio(palette.onAccent, palette.accent);
+  const code = contrastRatio(palette.ink, palette.codeBg);
+  return {
+    text: { ratio: text, grade: wcagGrade(text) },
+    muted: { ratio: muted, grade: wcagGrade(muted) },
+    accent: { ratio: accent, grade: wcagGrade(accent) },
+    button: { ratio: button, grade: wcagGrade(button) },
+    code: { ratio: code, grade: wcagGrade(code) },
+  };
 }
 
 export function resolvedRadius(choice) {
   return choice.radius === 'auto' && choice.id === 'pixel' ? 'square' : choice.radius;
 }
 
+export function resolvedFont(choice) {
+  if (choice.font !== 'inherit') return choice.font;
+  return choice.id === 'pixel' ? 'mono' : 'inherit';
+}
+
 function structureCss(choice) {
   const scale = radiusScales[resolvedRadius(choice)];
   const declarations = scale ? scale.map((value, index) => `--dsw-radius-${radiusNames[index]}:${value}px;`) : [];
-  if (choice.id === 'pixel') {
-    declarations.push('--dsw-font-family: ui-monospace, Menlo, Consolas, monospace;');
-  }
+  const shape = cornerShapes[choice.cornerShape];
+  if (shape) declarations.push(`--dsw-corner-shape:${shape};`);
+  const font = resolvedFont(choice);
+  if (font !== 'inherit') declarations.push(`--dsw-font-family:${fontStacks[font]};`);
   if (!declarations.length) return '';
   const pixelShadow = choice.id === 'pixel'
     ? '\nbody :is(dialog[open], [data-menu-material]) { box-shadow: 4px 4px 0 var(--dsw-alias-border-l4); }'
@@ -106,35 +233,79 @@ function structureCss(choice) {
   return `body { ${declarations.join(' ')} }${pixelShadow}`;
 }
 
-export function appearanceFor(value) {
-  const choice = normalizeChoice(value);
-  const colored = choice.id !== 'default';
+export function appearanceFor(value, customThemes = []) {
+  const choice = normalizeChoice(value, customThemes);
+  const hasSurfaceChanges = choice.id !== 'default'
+    || choice.darkId !== null
+    || choice.surfaceTint !== 'balanced'
+    || choice.contrast !== 'standard'
+    || choice.sidebarStyle !== 'tinted';
+  const codeMode = resolvedCodeTheme(choice);
+  const hasCodeTokens = codeMode !== 'auto';
   const css = structureCss(choice);
-  if (!colored && !choice.accent) return { tokens: null, css };
-  const light = previewPalette(choice, 'light');
-  const dark = previewPalette(choice, 'dark');
-  const aliases = colored ? { ...colorAliases, ...accentAliases } : accentAliases;
-  const tokens = Object.fromEntries(Object.entries(aliases).map(([token, role]) => [token, { light: light[role], dark: dark[role] }]));
-  if (colored) {
-    // The Desktop windowed sidebar uses tint and washes, not the web sidebar's fill token.
-    tokens['--dsw-specific-sidebar-tint'] = { light: light.rail, dark: dark.rail };
+
+  if (!hasSurfaceChanges && !choice.accent && !hasCodeTokens) return { tokens: null, css };
+
+  const light = previewPalette(choice, 'light', customThemes);
+  const dark = previewPalette(choice, 'dark', customThemes);
+  const tokens = {};
+
+  if (hasSurfaceChanges) {
+    for (const [token, role] of Object.entries(fullSurfaceAliases)) {
+      tokens[token] = { light: light[role], dark: dark[role] };
+    }
     for (const layer of ['top', 'top-clear', 'bottom-clear', 'bottom']) {
       tokens[`--dsw-specific-sidebar-wash-${layer}`] = { light: 'transparent', dark: 'transparent' };
+    }
+  }
+  if (hasSurfaceChanges || choice.accent) {
+    for (const [token, role] of Object.entries(accentAliases)) {
+      tokens[token] = { light: light[role], dark: dark[role] };
+    }
+  }
+  if (hasCodeTokens) {
+    for (const [token, role] of Object.entries(shikiAliases)) {
+      tokens[token] = { light: light.shiki[role], dark: dark.shiki[role] };
     }
   }
   return { tokens, css };
 }
 
+export function exportCssSnippet(value, customThemes = []) {
+  const choice = normalizeChoice(value, customThemes);
+  const { tokens, css } = appearanceFor(choice, customThemes);
+  const lightLines = [];
+  const darkLines = [];
+  if (tokens) {
+    for (const [name, modes] of Object.entries(tokens)) {
+      lightLines.push(`  ${name}: ${modes.light};`);
+      darkLines.push(`  ${name}: ${modes.dark};`);
+    }
+  }
+  const parts = [`/* DeepSeek Harness Theme Studio — ${choice.id}${choice.darkId ? ` + ${choice.darkId}` : ''} */`];
+  if (lightLines.length) parts.push(`body {\n${lightLines.join('\n')}\n}`);
+  if (darkLines.length) parts.push(`body[data-ds-dark-theme] {\n${darkLines.join('\n')}\n}`);
+  if (css) parts.push(css);
+  if (parts.length === 1) parts.push('/* Native DSH default — no overrides active. */');
+  return parts.join('\n\n');
+}
+
+function tokenSignature(tokens) {
+  if (!tokens) return '';
+  return JSON.stringify(tokens);
+}
+
 /** Keeps the previous layer in place if the service rejects a new layer. */
 export function createAppearanceRuntime(theme, setCss) {
   let removeLayer;
-  let previousChoice;
+  let previousSig = '';
   let previousCss = '';
   return {
-    render(value) {
-      const choice = normalizeChoice(value);
-      const needsColor = previousChoice?.id !== choice.id || previousChoice?.accent !== choice.accent;
-      const { tokens, css } = appearanceFor(choice);
+    render(value, customThemes = []) {
+      const choice = normalizeChoice(value, customThemes);
+      const { tokens, css } = appearanceFor(choice, customThemes);
+      const sig = tokenSignature(tokens);
+      const needsColor = sig !== previousSig;
       if (css !== previousCss) setCss(css);
       try {
         if (needsColor) {
@@ -146,14 +317,14 @@ export function createAppearanceRuntime(theme, setCss) {
         throw error;
       }
       previousCss = css;
-      previousChoice = choice;
+      previousSig = sig;
     },
     dispose() {
       try { removeLayer?.(); }
       finally {
         removeLayer = undefined;
         previousCss = '';
-        previousChoice = undefined;
+        previousSig = '';
         setCss('');
       }
     },

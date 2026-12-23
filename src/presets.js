@@ -1,7 +1,7 @@
 // The default swatches approximate the native DSH theme for preview; they are not an override.
 export const PRESETS = [
   {
-    id: 'default', group: 'native',
+    id: 'default', group: 'native', tags: ['native', 'system', 'clean', '原生', '默认'],
     light: {
       bg: '#FFFFFF', surface: '#FFFFFF', raised: '#FFFFFF', overlay: '#E9ECF2', rail: '#F9FAFB',
       border: '#F5F5F5', edge: '#E6E6E6', ink: '#0F1115', muted: '#61666B', accent: '#0F1115',
@@ -18,7 +18,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'sunset', group: 'warm',
+    id: 'sunset', group: 'warm', tags: ['apricot', 'copper', 'amber', '夕阳', '杏橙'],
     light: {
       bg: '#FFF0E3', surface: '#FFF6EE', raised: '#FBE2CD', overlay: '#FFFAF4', rail: '#F4D5BB',
       border: '#E3BDA4', edge: '#AD7453', ink: '#351A13', muted: '#704431', accent: '#9F3C14',
@@ -35,7 +35,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'forest', group: 'cool',
+    id: 'forest', group: 'cool', tags: ['green', 'moss', 'pine', 'calm', '护眼', '阅读'],
     light: {
       bg: '#EEF4E6', surface: '#F7FAF2', raised: '#E3EDDA', overlay: '#FAFCF7', rail: '#D9E8CE',
       border: '#BDCFB3', edge: '#77976E', ink: '#1C2B1F', muted: '#4E644E', accent: '#26653C',
@@ -52,7 +52,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'neon', group: 'expressive',
+    id: 'neon', group: 'expressive', tags: ['cyber', 'cyan', 'navy', 'glow', '赛博', '青色'],
     light: {
       bg: '#E7EAFC', surface: '#F3F6FF', raised: '#D7DFF7', overlay: '#F8FDFF', rail: '#C9D5F1',
       border: '#B2C2E5', edge: '#6383BD', ink: '#172347', muted: '#45577C', accent: '#006477',
@@ -69,7 +69,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'pixel', group: 'expressive',
+    id: 'pixel', group: 'expressive', tags: ['retro', 'arcade', 'mono', '8bit', '复古', '等宽'],
     light: {
       bg: '#F6EFE2', surface: '#FFF9E9', raised: '#E8DFCC', overlay: '#FFFEF8', rail: '#EAE9D9',
       border: '#515043', edge: '#241D16', ink: '#221F17', muted: '#574F42', accent: '#A50024',
@@ -86,7 +86,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'parchment', group: 'warm',
+    id: 'parchment', group: 'warm', tags: ['paper', 'book', 'sepia', 'reading', '纸质', '书卷'],
     light: {
       bg: '#F5EBD0', surface: '#FAF3DF', raised: '#EEE0BA', overlay: '#FFF8E7', rail: '#E5D9B8',
       border: '#D2C19A', edge: '#AB8E61', ink: '#312719', muted: '#66543B', accent: '#68452A',
@@ -103,7 +103,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'enamel', group: 'cool',
+    id: 'enamel', group: 'cool', tags: ['porcelain', 'cobalt', 'blue', '瓷白', '钴蓝'],
     light: {
       bg: '#F5F6F0', surface: '#FBFCF8', raised: '#DFE8FF', overlay: '#FFFFFF', rail: '#DAE3F6',
       border: '#B9C8E2', edge: '#6888CB', ink: '#162543', muted: '#465878', accent: '#2147AE',
@@ -120,7 +120,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'rose-ink', group: 'studio',
+    id: 'rose-ink', group: 'studio', tags: ['rose', 'berry', 'editorial', 'wine', '莓红', '酒红'],
     light: {
       bg: '#F2E4E9', surface: '#FAEEF1', raised: '#E8CDD9', overlay: '#FFF5F7', rail: '#E5CDDB',
       border: '#CDAABE', edge: '#A5728C', ink: '#38232D', muted: '#695062', accent: '#882E57',
@@ -137,7 +137,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'glacier', group: 'cool',
+    id: 'glacier', group: 'cool', tags: ['aqua', 'teal', 'ice', 'crisp', '冰青', '清透'],
     light: {
       bg: '#E9F7F8', surface: '#F3FBFA', raised: '#DFF1F0', overlay: '#FAFEFD', rail: '#D2E9EB',
       border: '#B3D2D5', edge: '#689A9F', ink: '#183237', muted: '#435F64', accent: '#176471',
@@ -154,7 +154,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'graphite', group: 'studio',
+    id: 'graphite', group: 'studio', tags: ['gray', 'steel', 'minimal', 'neutral', '极简', '冷灰'],
     light: {
       bg: '#E6E8EB', surface: '#EEF0F2', raised: '#CDD2D7', overlay: '#F3F4F4', rail: '#C8CDD3',
       border: '#AEB5BD', edge: '#7B8896', ink: '#20262D', muted: '#4D5661', accent: '#394B60',
@@ -171,7 +171,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'deep-space', group: 'cool',
+    id: 'deep-space', group: 'cool', tags: ['oled', 'black', 'indigo', 'night', '纯黑', '星夜'],
     light: {
       bg: '#ECEDF3', surface: '#F7F7FC', raised: '#E1E3EF', overlay: '#FFFFFF', rail: '#DFE2EB',
       border: '#C7C9DF', edge: '#8589AB', ink: '#22223B', muted: '#51546B', accent: '#4543A0',
@@ -188,7 +188,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'aurora', group: 'expressive',
+    id: 'aurora', group: 'expressive', tags: ['lilac', 'mint', 'northern', '紫绿', '极光'],
     light: {
       bg: '#E5F4EB', surface: '#F1FAF4', raised: '#D8EEE4', overlay: '#F8FCF6', rail: '#CFE5DE',
       border: '#B2CEC3', edge: '#729E92', ink: '#19352D', muted: '#436159', accent: '#593C90',
@@ -205,7 +205,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'amber-terminal', group: 'expressive',
+    id: 'amber-terminal', group: 'expressive', tags: ['crt', 'phosphor', 'terminal', 'gold', '复古终端', '琥珀'],
     light: {
       bg: '#FFF6CD', surface: '#FFFAE5', raised: '#F5E8B4', overlay: '#FFFDEF', rail: '#F1E0AA',
       border: '#D8BF78', edge: '#A37A33', ink: '#362713', muted: '#634E26', accent: '#875003',
@@ -222,7 +222,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'high-contrast', group: 'studio',
+    id: 'high-contrast', group: 'studio', tags: ['aaa', 'accessible', 'monochrome', 'bw', '无障碍', '高对比'],
     light: {
       bg: '#FFFFFF', surface: '#FAFAFA', raised: '#E1E1E1', overlay: '#FDFDFD', rail: '#EBEBEB',
       border: '#393939', edge: '#000000', ink: '#000000', muted: '#424242', accent: '#101010',
@@ -239,7 +239,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'sakura', group: 'warm',
+    id: 'sakura', group: 'warm', tags: ['blossom', 'pink', 'violet', 'spring', '樱粉', '丁香'],
     light: {
       bg: '#F5EBF5', surface: '#FDF4FA', raised: '#ECDCEF', overlay: '#FFF7FB', rail: '#EBD8F0',
       border: '#D7BDDA', edge: '#AA83B0', ink: '#382942', muted: '#66506F', accent: '#754487',
@@ -256,7 +256,7 @@ export const PRESETS = [
     },
   },
   {
-    id: 'desert-dusk', group: 'warm',
+    id: 'desert-dusk', group: 'warm', tags: ['sand', 'mauve', 'twilight', '砂岩', '暮色'],
     light: {
       bg: '#EFE5D6', surface: '#F8F1E7', raised: '#E7D7C4', overlay: '#FCF5E9', rail: '#DFD2CE',
       border: '#C8B1A4', edge: '#9B796F', ink: '#392A28', muted: '#66524E', accent: '#714A56',
@@ -270,6 +270,142 @@ export const PRESETS = [
     copy: {
       en: { name: 'Desert Dusk', description: 'Sandstone and dusty rose shaded by a mauve twilight.' },
       zh: { name: '沙漠暮色', description: '砂岩色与灰玫瑰色相衬，笼在淡紫暮光里。' },
+    },
+  },
+  {
+    id: 'kyoto-matcha', group: 'cool', tags: ['matcha', 'tea', 'washi', 'zen', '抹茶', '日式', '禅意'],
+    light: {
+      bg: '#F3F2E7', surface: '#FAF9F1', raised: '#E7E8D5', overlay: '#FDFDF8', rail: '#E2E4CF',
+      border: '#C4C9AE', edge: '#808F67', ink: '#232B1D', muted: '#515E46', accent: '#3F6A2E',
+      success: '#1E6947', warn: '#765111', error: '#A53139',
+    },
+    dark: {
+      bg: '#181E16', surface: '#222A1E', raised: '#2E3828', overlay: '#35402F', rail: '#1D241A',
+      border: '#46553E', edge: '#7A916E', ink: '#ECF1E4', muted: '#BFCBAE', accent: '#A2D87C',
+      success: '#83DEA6', warn: '#EFCB74', error: '#FF9B9B',
+    },
+    copy: {
+      en: { name: 'Kyoto Matcha', description: 'Washi ivory and ceremonial matcha green by day; cedar shade and jade leaf at night.' },
+      zh: { name: '京都抹茶', description: '和纸米白配仪式感抹茶绿，入夜沉入杉木暗绿与玉芽青。' },
+    },
+  },
+  {
+    id: 'nordic-fjord', group: 'cool', tags: ['nord', 'arctic', 'slate', 'frost', '北欧', '冰蓝', '极地'],
+    light: {
+      bg: '#ECEFF4', surface: '#F6F8FB', raised: '#E0E6F0', overlay: '#FFFFFF', rail: '#D8E0EC',
+      border: '#BCC7D8', edge: '#7289AB', ink: '#202938', muted: '#49586E', accent: '#2D5E8E',
+      success: '#22654A', warn: '#7B5112', error: '#A82F42',
+    },
+    dark: {
+      bg: '#1C222D', surface: '#242C3A', raised: '#2E3849', overlay: '#354154', rail: '#1F2632',
+      border: '#43516A', edge: '#6F86AA', ink: '#ECEFF4', muted: '#B8C6DA', accent: '#88C0D0',
+      success: '#8FD9A8', warn: '#EBCB8B', error: '#F29BA3',
+    },
+    copy: {
+      en: { name: 'Nordic Fjord', description: 'Polar snow and crisp slate blue by day; Arctic twilight and frost cyan after dark.' },
+      zh: { name: '北欧峡湾', description: '极地雪白与清冽石板蓝，入夜化作北境深蓝与霜青色。' },
+    },
+  },
+  {
+    id: 'terracotta', group: 'warm', tags: ['clay', 'linen', 'editorial', 'claude', '赤陶', '亚麻', '温暖'],
+    light: {
+      bg: '#F7F1E8', surface: '#FCF8F2', raised: '#ECE1D2', overlay: '#FFFDF9', rail: '#EAE0D2',
+      border: '#D5C3AE', edge: '#A48265', ink: '#2C211B', muted: '#614F43', accent: '#9B4222',
+      success: '#246542', warn: '#784E0E', error: '#A32A38',
+    },
+    dark: {
+      bg: '#1F1916', surface: '#2A221E', raised: '#372D27', overlay: '#40352E', rail: '#241D1A',
+      border: '#57473E', edge: '#927464', ink: '#F5ECE4', muted: '#CCBAAC', accent: '#E89572',
+      success: '#85D4A2', warn: '#F0C56E', error: '#FF9490',
+    },
+    copy: {
+      en: { name: 'Terracotta', description: 'Warm linen paper and burnt sienna clay; kiln-fired espresso at night.' },
+      zh: { name: '赤陶暖泥', description: '温润亚麻纸底配焦赭赤陶，入夜是窑火烘焙般的深咖色。' },
+    },
+  },
+  {
+    id: 'lavender-dusk', group: 'studio', tags: ['mocha', 'iris', 'plum', 'catppuccin', '薰衣草', '微醺紫'],
+    light: {
+      bg: '#F1EFFA', surface: '#F9F8FE', raised: '#E4E0F5', overlay: '#FFFFFF', rail: '#DFDAF3',
+      border: '#C5BDE4', edge: '#8577B8', ink: '#241E3A', muted: '#534A70', accent: '#5D40A6',
+      success: '#20664D', warn: '#7A5114', error: '#A72E56',
+    },
+    dark: {
+      bg: '#1B1829', surface: '#242036', raised: '#302B47', overlay: '#393354', rail: '#1F1B2F',
+      border: '#4E4670', edge: '#8478B3', ink: '#F0EDFC', muted: '#C4BCE0', accent: '#C4A7FF',
+      success: '#86DDB2', warn: '#F4CB7A', error: '#FF98B4',
+    },
+    copy: {
+      en: { name: 'Lavender Dusk', description: 'Iris milk and plum ink by day; velvety mocha-violet and soft lilac glow at night.' },
+      zh: { name: '薰衣草暮', description: '鸢尾乳白配李子墨，入夜则是天鹅绒般的深紫摩卡与淡丁香光。' },
+    },
+  },
+  {
+    id: 'monokai-craft', group: 'expressive', tags: ['code', 'dev', 'charcoal', 'coral', '开发者', '代码', '焦糖'],
+    light: {
+      bg: '#F7F5EE', surface: '#FCFBF7', raised: '#EBE7DA', overlay: '#FFFFFF', rail: '#E7E3D4',
+      border: '#CCC6B2', edge: '#8E866F', ink: '#272620', muted: '#575447', accent: '#A1265C',
+      success: '#266533', warn: '#774F09', error: '#A8263A',
+    },
+    dark: {
+      bg: '#1E1F1A', surface: '#282923', raised: '#34362E', overlay: '#3D3F35', rail: '#22231D',
+      border: '#525547', edge: '#848872', ink: '#F6F5E8', muted: '#C7C6B0', accent: '#FF7EB6',
+      success: '#A2E06B', warn: '#FFD866', error: '#FF8A8A',
+    },
+    copy: {
+      en: { name: 'Monokai Craft', description: 'Warm studio cream with magenta ink by day; iconic olive-charcoal and coral rose at night.' },
+      zh: { name: '焦糖代码', description: '白天是暖白工作室与洋红墨点，入夜重现经典橄榄炭黑与珊瑚粉。' },
+    },
+  },
+  {
+    id: 'cyber-jade', group: 'expressive', tags: ['matrix', 'emerald', 'carbon', 'hacker', '翡翠', '极客', '暗黑'],
+    light: {
+      bg: '#E8F5F0', surface: '#F4FBF8', raised: '#D6ECE3', overlay: '#FAFEFC', rail: '#CCE6DC',
+      border: '#A7CEBE', edge: '#5A947E', ink: '#122E24', muted: '#3B5E51', accent: '#0C6B4B',
+      success: '#176A49', warn: '#79520E', error: '#A82F44',
+    },
+    dark: {
+      bg: '#09110E', surface: '#101D18', raised: '#182A23', overlay: '#1F342C', rail: '#0C1612',
+      border: '#2B4B3F', edge: '#4D826E', ink: '#E6FBF2', muted: '#A9CFC0', accent: '#4CE8A8',
+      success: '#6AEAA8', warn: '#F5CB6B', error: '#FF8F9E',
+    },
+    copy: {
+      en: { name: 'Cyber Jade', description: 'Misty jade-pearl and deep emerald by day; carbon black and luminous jade at night.' },
+      zh: { name: '赛博翡翠', description: '白天是雾面玉珠与深祖母绿，入夜切换为碳黑底色与电光翡翠。' },
+    },
+  },
+  {
+    id: 'blueprint', group: 'cool', tags: ['architect', 'drafting', 'technical', 'cyan', '蓝图', '工程', '建筑'],
+    light: {
+      bg: '#EDF3FA', surface: '#F6FAFF', raised: '#DDE9F7', overlay: '#FFFFFF', rail: '#D3E2F4',
+      border: '#B1C9E6', edge: '#5B84BC', ink: '#122640', muted: '#3F5878', accent: '#12559C',
+      success: '#1B664B', warn: '#7B510E', error: '#A62D3E',
+    },
+    dark: {
+      bg: '#0C1D33', surface: '#122845', raised: '#19355A', overlay: '#20406B', rail: '#0F223B',
+      border: '#2E5382', edge: '#5885BF', ink: '#ECF5FF', muted: '#B4CCE8', accent: '#6CC4FF',
+      success: '#7CE0B3', warn: '#F5CB71', error: '#FF98A3',
+    },
+    copy: {
+      en: { name: 'Blueprint', description: 'Drafting vellum and technical blue by day; Prussian blueprint navy and chalk cyan at night.' },
+      zh: { name: '建筑蓝图', description: '制图硫酸纸与工程钴蓝，入夜展开普鲁士蓝图底与粉笔青线。' },
+    },
+  },
+  {
+    id: 'ink-wash', group: 'studio', tags: ['chinese', 'xuan', 'vermilion', 'seal', '水墨', '宣纸', '朱砂', '国风'],
+    light: {
+      bg: '#F4F1EA', surface: '#FAF8F3', raised: '#E9E4D8', overlay: '#FDFCF9', rail: '#E4DFD3',
+      border: '#CAC3B4', edge: '#8C8475', ink: '#1E1D1B', muted: '#524F48', accent: '#A62B24',
+      success: '#256343', warn: '#7A4F10', error: '#A62B24',
+    },
+    dark: {
+      bg: '#191A1C', surface: '#232427', raised: '#2E3034', overlay: '#36383D', rail: '#1E1F22',
+      border: '#484B52', edge: '#7A7E87', ink: '#F2EFE9', muted: '#C4C0B7', accent: '#F28579',
+      success: '#83D6A4', warn: '#F0C674', error: '#FF928B',
+    },
+    copy: {
+      en: { name: 'Ink Wash', description: 'Rice paper and pine-soot ink with a vermilion seal accent; deep inkstone slate at night.' },
+      zh: { name: '水墨宣纸', description: '素雅宣纸与松烟墨韵，点一抹朱砂印泥红；入夜如端砚石青。' },
     },
   },
 ];
