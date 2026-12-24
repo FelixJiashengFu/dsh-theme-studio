@@ -118,7 +118,7 @@ JADE = m.done(
 )
 rx_, ry_ = 4.25, -2.6
 rz = float(hr(np.array([rx_]), np.array([ry_]))[0])
-obj('rabbit', jade_rabbit(JADE), (rx_, ry_, rz - 0.06), (0, 0, -0.30), 0.80)
+obj('rabbit', jade_rabbit(JADE), (rx_, ry_, rz - 0.06), (0, 0, 0.40), 0.80)
 RB_ = bpy.data.objects['rabbit']
 EYE = ball(one(lambda m: m.bsdf((0.10, 0.015, 0.02), 0.06, Coat_Weight=1.0), 'eye'), 3)
 [setattr(obj('eye', EYE, (-0.56, q * 0.176, 1.215), scale=0.032), 'parent', RB_) for q in (-1, 1)]
@@ -128,7 +128,7 @@ LEAF = leafy('leaf', (0.012, 0.050, 0.024) if not DAY else (0.030, 0.11, 0.045),
 FLO = one(lambda m: m.mix(0.35, m.bsdf((1.0, 0.48, 0.05), 0.5), m.n('BsdfTranslucent', Color=(1.0, 0.50, 0.06))), 'osm')
 V, F = petal_data(1, 0.25, 0.10, 0.3, 0.75, 12, 5, 0.10)
 LM = mesh('leaf', V, F, LEAF)
-fb = flower([(4, 0.5, 0.30, 1.15, 0.3, -0.1, 0)], None, 1)
+fb = flower([(4, 0.5, 0.165, 1.18, 0.55, -0.15, 0)], (0.055, 0.07, 0, 5), 1)
 OF = fb.make('of', [FLO])
 by = -4.4
 S = [
@@ -155,14 +155,14 @@ for k, P in enumerate(S):
             o.rotation_mode = 'XYZ'
             o.rotation_euler = (np.pi / 2 + rng.normal(-0.2, 0.35), -(a - np.pi / 2), rng.normal(0, 0.4))
         if i % 10 == 4 or k:
-            for _ in range(15):
-                q = rng.normal(0, 0.085, 3)
+            for _ in range(30):
+                q = rng.normal(0, 0.080, 3)
                 obj(
                     'of',
                     OF,
                     (P[i][0] + q[0], by - 0.10 + q[1], P[i][1] - 0.07 + q[2]),
-                    tuple(rng.uniform(-1, 1, 3) + [np.pi / 2, 0, 0]),
-                    rng.uniform(0.10, 0.14),
+                    tuple(rng.uniform(-0.8, 0.8, 3) + [np.pi / 2, 0, 0]),
+                    rng.uniform(0.095, 0.135),
                 )
 for _ in range(34):
     obj(
