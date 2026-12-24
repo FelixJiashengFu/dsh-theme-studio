@@ -7,7 +7,8 @@ import { normalizeChoice, presetFor } from './state.js';
 export const PACKAGE_ID = '@local/theme-studio';
 export const MODES = ['light', 'dark'];
 
-// Official DSH 0.3.0-rc.4 --dsw-* tokens from design-platform.css & base.css.
+// Official DSH --dsw-* tokens from design-platform.css & base.css, checked against
+// 0.3.0-rc.4 and 0.4.0-alpha.1.
 // Every token carries both light and dark values via ctx.theme.overrideTokens.
 const fullSurfaceAliases = {
   '--dsw-alias-bg-base': 'bg',
@@ -85,7 +86,7 @@ const fullSurfaceAliases = {
   '--dsw-specific-sidebar-glass-collapsed-hover': 'hoverBg',
 
   // Diffs, hover cards, JSON trees, loading states, and illustrations. Each one
-  // is both declared and consumed by the DSH 0.3.0-rc.4 client.
+  // is both declared and consumed by the DSH client.
   '--dsw-alias-bg-skeleton': 'skeleton',
   '--dsw-alias-bg-mask-drop': 'dropMask',
   '--dsw-alias-bg-document-preview': 'documentBg',
@@ -373,23 +374,28 @@ export function createAppearanceRuntime(theme, setCss) {
   let removeLayer;
   let previousSig = '';
   let previousCss = '';
+  let previousCode = false;
   return {
     render(value, customThemes = []) {
       const choice = normalizeChoice(value, customThemes);
       const { tokens, css } = appearanceFor(choice, customThemes);
       const sig = tokenSignature(tokens);
       const needsColor = sig !== previousSig;
-      if (css !== previousCss) setCss(css);
+      // Native themes keep DSH's own code colors, so only a themed palette recolors file previews.
+      const code = Boolean(tokens?.['--shiki-token-keyword']);
+      const needsCss = css !== previousCss || code !== previousCode;
+      if (needsCss) setCss(css, code);
       try {
         if (needsColor) {
           if (tokens) removeLayer = theme.overrideTokens(PACKAGE_ID, tokens);
           else if (removeLayer) { removeLayer(); removeLayer = undefined; }
         }
       } catch (error) {
-        if (css !== previousCss) setCss(previousCss);
+        if (needsCss) setCss(previousCss, previousCode);
         throw error;
       }
       previousCss = css;
+      previousCode = code;
       previousSig = sig;
     },
     dispose() {
@@ -397,8 +403,9 @@ export function createAppearanceRuntime(theme, setCss) {
       finally {
         removeLayer = undefined;
         previousCss = '';
+        previousCode = false;
         previousSig = '';
-        setCss('');
+        setCss('', false);
       }
     },
   };

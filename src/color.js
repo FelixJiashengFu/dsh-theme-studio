@@ -248,31 +248,33 @@ export function deriveShikiTokens(palette, mode, codeBg, style = 'harmonized') {
   const isLight = mode === 'light';
   const sat = style === 'vivid' ? (isLight ? 0.78 : 0.85) : style === 'minimal' ? 0.18 : Math.max(0.45, Math.min(0.76, accentS * 0.85 + 0.2));
   const lum = isLight ? 0.36 : 0.74;
-  const pick = (hue, s = sat, l = lum, minRatio = 4.5) => ensureContrast(hslToHex(hue, s, l), [codeBg], mode, minRatio);
+  // Code blocks sit on codeBg, while DSH file previews put the same colors on the canvas.
+  const legible = color => ensureContrast(color, [codeBg, palette.bg], mode, 4.5);
+  const pick = hue => legible(hslToHex(hue, sat, lum));
 
   if (style === 'minimal') {
     return {
-      constant: ensureContrast(palette.accent, [codeBg], mode, 4.5),
-      string: ensureContrast(blendHex(palette.ink, palette.success, 0.52), [codeBg], mode, 4.5),
-      comment: ensureContrast(palette.muted, [codeBg], mode, 4.5),
-      keyword: ensureContrast(palette.accent, [codeBg], mode, 4.5),
-      parameter: ensureContrast(blendHex(palette.ink, palette.warn, 0.45), [codeBg], mode, 4.5),
-      function: ensureContrast(palette.ink, [codeBg], mode, 4.5),
-      stringExpression: ensureContrast(blendHex(palette.ink, palette.success, 0.62), [codeBg], mode, 4.5),
-      punctuation: ensureContrast(palette.muted, [codeBg], mode, 4.5),
-      link: ensureContrast(palette.accent, [codeBg], mode, 4.5),
+      constant: legible(palette.accent),
+      string: legible(blendHex(palette.ink, palette.success, 0.52)),
+      comment: legible(palette.muted),
+      keyword: legible(palette.accent),
+      parameter: legible(blendHex(palette.ink, palette.warn, 0.45)),
+      function: legible(palette.ink),
+      stringExpression: legible(blendHex(palette.ink, palette.success, 0.62)),
+      punctuation: legible(palette.muted),
+      link: legible(palette.accent),
     };
   }
 
   return {
     constant: pick(accentH + 195),
-    string: ensureContrast(palette.success, [codeBg], mode, 4.5),
-    comment: ensureContrast(palette.muted, [codeBg], mode, 4.5),
-    keyword: ensureContrast(palette.accent, [codeBg], mode, 4.5),
-    parameter: ensureContrast(palette.warn, [codeBg], mode, 4.5),
+    string: legible(palette.success),
+    comment: legible(palette.muted),
+    keyword: legible(palette.accent),
+    parameter: legible(palette.warn),
     function: pick(accentH + 45),
-    stringExpression: ensureContrast(blendHex(palette.success, palette.accent, 0.22), [codeBg], mode, 4.5),
-    punctuation: ensureContrast(blendHex(palette.ink, palette.muted, 0.55), [codeBg], mode, 4.5),
+    stringExpression: legible(blendHex(palette.success, palette.accent, 0.22)),
+    punctuation: legible(blendHex(palette.ink, palette.muted, 0.55)),
     link: pick(accentH + 160),
   };
 }

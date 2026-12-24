@@ -1,5 +1,6 @@
 import { createStudio } from './state.js';
 import { createAppearanceRuntime } from './appearance.js';
+import { codeViewerCss } from './code-viewer.js';
 import { PanelIcon } from './controls.js';
 import { PANEL_ID, STUDIO_NS, studioDictionaries } from './messages.js';
 import { ThemeStudioPage } from './page.js';
@@ -14,18 +15,34 @@ function mountStudioStyles() {
   panel.textContent = STUDIO_CSS;
   const appearance = document.createElement('style');
   appearance.dataset.themeStudio = 'appearance';
+  const viewer = document.createElement('style');
+  viewer.dataset.themeStudio = 'code-viewer';
   document.head.append(panel);
+
+  const setSheet = (sheet, css) => {
+    // Writing the same text again would wake the observer below for nothing.
+    if (sheet.textContent !== css) sheet.textContent = css;
+    if (!css) sheet.remove();
+    else if (!sheet.isConnected) document.head.append(sheet);
+  };
+  // The previewer adds its styles to the head when a file opens or the color scheme changes.
+  const matchViewer = () => setSheet(viewer, codeViewerCss(document.styleSheets));
+  const observer = new MutationObserver(matchViewer);
   return {
-    setAppearance(css) {
-      if (css) {
-        appearance.textContent = css;
-        if (!appearance.isConnected) document.head.append(appearance);
+    setAppearance(css, themesCode) {
+      setSheet(appearance, css);
+      observer.disconnect();
+      if (themesCode) {
+        observer.observe(document.head, { childList: true, subtree: true });
+        matchViewer();
       } else {
-        appearance.remove();
-        appearance.textContent = '';
+        setSheet(viewer, '');
       }
     },
-    dispose() { panel.remove(); appearance.remove(); },
+    dispose() {
+      observer.disconnect();
+      for (const sheet of [panel, appearance, viewer]) sheet.remove();
+    },
   };
 }
 
