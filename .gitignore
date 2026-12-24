@@ -1,5 +1,8 @@
 # Generated Client and install archives (build with npm run build; pack with npm pack).
 /client.js
+/lib/
+/art/out/
+__pycache__/
 *.tgz
 /dist/
 node_modules/
