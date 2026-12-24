@@ -1,4 +1,4 @@
-# 主题工作室 · Theme Studio 4.0
+# 主题工作室 · Theme Studio 4.1
 
 DSH 左侧栏 **主题**：全界面双模式调色工坊。内置 **56 款** 经 WCAG AA 对比度校验的双模式预设，含圣诞、2027 春节等 **24 个节日专题**，支持 **浅深分搭双主题**、**三色自动合成自定义主题**、**四场景实时样张**、**150+ 项 DSH 令牌接管**，并能把任何一款主题带去 **Antigravity App、CLI 和 IDE**。
 
@@ -60,7 +60,7 @@ App 每个插件最多加载 32 个主题，所以整个主题库会自动拆成
 
 ## 构建与安装
 
-目标环境：DeepSeek Harness `0.3.0-rc.4`。零运行时依赖、零网络访问、不劫持 DSH 自身的浅色/深色/跟随系统设置。
+目标环境：DeepSeek Harness `0.3.0-rc.4` 及以上的 0.3 版本，以及 `0.4.0-alpha.1` 及以上的 0.4 版本。已在 `0.3.0-rc.4`、`0.3.0-rc.5` 和 `0.4.0-alpha.1` 上实测。零运行时依赖、零网络访问、不劫持 DSH 自身的浅色/深色/跟随系统设置。
 
 ```sh
 npm run build
@@ -70,7 +70,7 @@ npm pack --dry-run --ignore-scripts
 npm pack --ignore-scripts
 ```
 
-用 DSH **插件 → 添加插件** 安装生成的 `local-theme-studio-4.0.0.tgz`。升级时保留原 `.tgz` 归档，通过插件管理器卸载旧版后再安装 4.0。4.0 沿用 3.0 的偏好设置（`theme-studio:preferences:v3`），收藏与自定义主题无需迁移；也会读取 1.0（`theme-studio:style`）与 2.0（`theme-studio:preferences:v2`）的设置，且绝不改写旧键。回退到 3.0 时，新增 8 款主题的选择会恢复为默认。
+用 DSH **插件 → 添加插件** 安装生成的 `local-theme-studio-4.1.0.tgz`。升级时保留原 `.tgz` 归档，通过插件管理器卸载旧版后再安装 4.1。4.1 沿用 3.0 和 4.0 的偏好设置（`theme-studio:preferences:v3`），收藏与自定义主题无需迁移；也会读取 1.0（`theme-studio:style`）与 2.0（`theme-studio:preferences:v2`）的设置，且绝不改写旧键。回退到 3.0 时，新增 8 款主题的选择会恢复为默认。
 
 ## English
 

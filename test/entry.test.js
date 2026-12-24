@@ -20,7 +20,7 @@ test('the packed Client is a lazy factory for the manifest package name with zer
   assert.equal(loaded.length, 1);
   assert.equal(loaded[0].id, manifest.name);
   assert.equal(typeof loaded[0].factory, 'function');
-  assert.equal(manifest.version, '4.0.0');
+  assert.equal(manifest.version, '4.1.0');
   assert.equal(manifest.exports['./client'], './client.js');
 
   // DSH resolves artwork through the package's own "./assets/*" export and caches it forever, so names carry a digest.
