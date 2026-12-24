@@ -126,6 +126,27 @@ test('JSON export and import round-trip custom themes and reject malicious or ma
   assert.equal(parseImportedTheme(JSON.stringify({ format: 'dsh-theme-studio', version: 3, choice: { id: 'missing-id' } })).error, 'importUnknownTheme');
 });
 
+test('editing or completing the theme on screen repaints it, including during a trial', () => {
+  const { storage, runtime, renders } = harness();
+  const studio = createStudio({ storage, runtime });
+  const file = (mode, background, foreground, primary) => JSON.stringify({ label: 'Dusk', mode, seeds: { background, foreground, primary } });
+  const { choice: imported } = studio.importThemeJson(file('light', '#F5F0E6', '#2A2119', '#8A4B12'));
+  studio.commit(imported);
+  let before = renders.length;
+  studio.importThemeJson(file('dark', '#181410', '#F3E9DC', '#F0B070'));
+  assert.equal(renders.length, before + 1, 'the imported dark half reaches the applied theme');
+  assert.equal(studio.getSnapshot().customThemes.length, 1);
+  assert.equal(studio.getSnapshot().customThemes[0].light.bg, '#F5F0E6');
+  assert.equal(studio.getSnapshot().customThemes[0].dark.bg, '#181410');
+
+  const draft = studio.saveCustomTheme({ id: 'custom-trial01', name: 'Trial', lightBg: '#F0F4F8', darkBg: '#10161C', accent: '#2266AA' });
+  studio.tryGlobally(choice(draft.id));
+  before = renders.length;
+  studio.saveCustomTheme({ id: draft.id, name: 'Trial', lightBg: '#F0F4F8', darkBg: '#10161C', accent: '#AA2266' });
+  assert.equal(renders.length, before + 1, 'editing the theme under trial repaints it');
+  assert.equal(renders.at(-1).value.id, draft.id);
+});
+
 test('favorites and custom themes survive restoring DSH defaults and concurrent window edits', () => {
   const { storage, runtime } = harness();
   const first = createStudio({ storage, runtime });

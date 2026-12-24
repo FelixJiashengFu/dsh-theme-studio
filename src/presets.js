@@ -1,3 +1,5 @@
+import { FESTIVAL_PRESETS } from './festivals.js';
+
 // The default swatches approximate the native DSH theme for preview; they are not an override.
 export const PRESETS = [
   {
@@ -408,4 +410,141 @@ export const PRESETS = [
       zh: { name: '水墨宣纸', description: '素雅宣纸与松烟墨韵，点一抹朱砂印泥红；入夜如端砚石青。' },
     },
   },
+  {
+    id: 'dunhuang', group: 'warm', tags: ['mural', 'turquoise', 'ochre', 'silk road', '壁画', '飞天', '石青'],
+    light: {
+      bg: '#F5EBDA', surface: '#FBF5EA', raised: '#EADBC2', overlay: '#FEFAF2', rail: '#E6D3B6',
+      border: '#CDB592', edge: '#9A7B55', ink: '#33241A', muted: '#684E3A', accent: '#0E6561',
+      success: '#28643F', warn: '#7E5209', error: '#A0322A',
+    },
+    dark: {
+      bg: '#231A15', surface: '#2F241D', raised: '#413229', overlay: '#4A392E', rail: '#2A1E17',
+      border: '#634C3B', edge: '#A37F60', ink: '#F8EADA', muted: '#D5BBA3', accent: '#74D6C6',
+      success: '#92CF97', warn: '#F0C267', error: '#FF9A88',
+    },
+    copy: {
+      en: { name: 'Dunhuang Mural', description: 'Cave-wall plaster and ochre earth, lit by mineral turquoise.' },
+      zh: { name: '敦煌飞天', description: '洞窟灰泥与赭石为底，一抹石青石绿点亮壁画。' },
+    },
+  },
+  {
+    id: 'celadon', group: 'cool', tags: ['porcelain', 'glaze', 'ceramic', 'song dynasty', '青瓷', '天青', '宋韵'],
+    light: {
+      bg: '#EAF1EE', surface: '#F5F9F7', raised: '#DBE7E2', overlay: '#FAFCFB', rail: '#D3E2DD',
+      border: '#B0C6BF', edge: '#6F8F87', ink: '#1B2B29', muted: '#47605B', accent: '#27685F',
+      success: '#216843', warn: '#74540C', error: '#A33440',
+    },
+    dark: {
+      bg: '#172220', surface: '#1F2D2A', raised: '#2B3C38', overlay: '#32453F', rail: '#131C1B',
+      border: '#405550', edge: '#78968E', ink: '#E8F3EF', muted: '#AFC8C1', accent: '#9FD8CB',
+      success: '#8AD6A0', warn: '#EBCB7C', error: '#FF9C9C',
+    },
+    copy: {
+      en: { name: 'Celadon Glaze', description: 'Rain-washed sky glaze over cool porcelain, quiet as Song ware.' },
+      zh: { name: '雨过天青', description: '雨后天色凝成釉，清润安静如宋瓷。' },
+    },
+  },
+  {
+    id: 'palace-gold', group: 'warm', tags: ['cinnabar', 'imperial', 'lacquer', 'gold', '故宫', '朱墙', '鎏金'],
+    light: {
+      bg: '#F8F0DE', surface: '#FDF8EC', raised: '#F0E2C4', overlay: '#FFFCF4', rail: '#EED9BE',
+      border: '#D6BE94', edge: '#A0814A', ink: '#32190F', muted: '#6A4530', accent: '#9B2A22',
+      success: '#2C6440', warn: '#805107', error: '#AE1F3D',
+    },
+    dark: {
+      bg: '#260F11', surface: '#341719', raised: '#482225', overlay: '#52292B', rail: '#1E0A0C',
+      border: '#6C3B39', edge: '#AE7657', ink: '#FBEBD6', muted: '#DDB9A2', accent: '#F4C552',
+      success: '#95D09A', warn: '#FFB770', error: '#FF9A95',
+    },
+    copy: {
+      en: { name: 'Palace Gold', description: 'Vermilion walls by day, gilded eaves over crimson lacquer by night.' },
+      zh: { name: '朱墙金瓦', description: '白天是朱红宫墙，入夜是绛漆上的一线鎏金。' },
+    },
+  },
+  {
+    id: 'navy-brass', group: 'studio', tags: ['navy', 'brass', 'nautical', 'library', '藏蓝', '黄铜', '航海'],
+    light: {
+      bg: '#EDF1F7', surface: '#F8FAFD', raised: '#DEE5F0', overlay: '#FCFDFF', rail: '#D5DEEC',
+      border: '#B4C1D6', edge: '#7487A6', ink: '#131F36', muted: '#47566F', accent: '#1F3F7C',
+      success: '#1D6749', warn: '#7A5410', error: '#A72E3C',
+    },
+    dark: {
+      bg: '#0D1526', surface: '#151F34', raised: '#202D47', overlay: '#27354F', rail: '#0A101E',
+      border: '#3A4A68', edge: '#7285A8', ink: '#ECF1FA', muted: '#AFBCD4', accent: '#E6BD67',
+      success: '#7FD3A4', warn: '#FFB37A', error: '#FF959C',
+    },
+    copy: {
+      en: { name: 'Navy & Brass', description: 'Crisp naval blues with the warm glint of polished brass.' },
+      zh: { name: '藏蓝黄铜', description: '利落的藏蓝打底，深色里透出黄铜的暖光。' },
+    },
+  },
+  {
+    id: 'cherry-cola', group: 'expressive', tags: ['cherry', 'cola', 'diner', 'retro', '樱桃', '可乐', '复古'],
+    light: {
+      bg: '#FBEDEE', surface: '#FFF7F7', raised: '#F3DADD', overlay: '#FFFBFB', rail: '#F0D0D4',
+      border: '#DAB0B6', edge: '#A56F79', ink: '#34151C', muted: '#6E414B', accent: '#A11C41',
+      success: '#266545', warn: '#7E500E', error: '#A5311C',
+    },
+    dark: {
+      bg: '#1F0E12', surface: '#2B151A', raised: '#3C2026', overlay: '#45262D', rail: '#180A0D',
+      border: '#5C343C', edge: '#A0646F', ink: '#FBE9EB', muted: '#D8B1B8', accent: '#FF7D93',
+      success: '#8FD3A0', warn: '#F4C56C', error: '#FFA078',
+    },
+    copy: {
+      en: { name: 'Cherry Cola', description: 'Soda-shop pinks that settle into a dark, fizzy cherry red.' },
+      zh: { name: '樱桃可乐', description: '汽水店的浅粉，沉进冒着气泡的樱桃深红。' },
+    },
+  },
+  {
+    id: 'lemon-soda', group: 'expressive', tags: ['lemon', 'citrus', 'olive', 'fresh', '柠檬', '汽水', '清爽'],
+    light: {
+      bg: '#FBF8DF', surface: '#FFFDF0', raised: '#F2EDBF', overlay: '#FFFEF7', rail: '#EDE8AF',
+      border: '#CFC985', edge: '#8C8640', ink: '#28280F', muted: '#57562B', accent: '#5C5B07',
+      success: '#1E6843', warn: '#865006', error: '#A93329',
+    },
+    dark: {
+      bg: '#17180E', surface: '#212316', raised: '#2F3220', overlay: '#373A26', rail: '#11120A',
+      border: '#4A4E32', edge: '#868B5C', ink: '#F7F7E2', muted: '#C6C8A6', accent: '#ECE75F',
+      success: '#86D898', warn: '#FFBE6B', error: '#FF9A8C',
+    },
+    copy: {
+      en: { name: 'Lemon Soda', description: 'Citrus paper and olive ink, with neon lemon after dark.' },
+      zh: { name: '柠檬汽水', description: '柠檬黄的纸配橄榄绿的墨，入夜亮起荧光柠檬。' },
+    },
+  },
+  {
+    id: 'synthwave', group: 'expressive', tags: ['vaporwave', 'fuchsia', '80s', 'retro', '蒸汽波', '品红', '八十年代'],
+    light: {
+      bg: '#F8EBF9', surface: '#FDF6FE', raised: '#EDD9F1', overlay: '#FFFBFF', rail: '#E8CFEE',
+      border: '#CFADD8', edge: '#966EA3', ink: '#2A1335', muted: '#5F3F6C', accent: '#8D1F8F',
+      success: '#19674F', warn: '#7D5210', error: '#AD2448',
+    },
+    dark: {
+      bg: '#1A0F31', surface: '#251742', raised: '#342358', overlay: '#3D2A64', rail: '#130A26',
+      border: '#523C7C', edge: '#8E72C0', ink: '#F6ECFF', muted: '#CBB6E6', accent: '#FF7FE9',
+      success: '#74E0B8', warn: '#FFC86B', error: '#FF8FA0',
+    },
+    copy: {
+      en: { name: 'Synthwave', description: 'Fuchsia sunsets over an ultraviolet grid from 1985.' },
+      zh: { name: '蒸汽波', description: '品红落日坠入 1985 年的紫外线网格。' },
+    },
+  },
+  {
+    id: 'coral-reef', group: 'cool', tags: ['coral', 'lagoon', 'teal', 'ocean', '珊瑚', '泻湖', '海水'],
+    light: {
+      bg: '#E5F3F2', surface: '#F3FAF9', raised: '#D3E8E6', overlay: '#F9FDFC', rail: '#C9E2E0',
+      border: '#A3C7C4', edge: '#5F918D', ink: '#0F2C2E', muted: '#3D5F60', accent: '#A23A28',
+      success: '#17684A', warn: '#765407', error: '#A32A4B',
+    },
+    dark: {
+      bg: '#0C2127', surface: '#132D34', raised: '#1D3D45', overlay: '#24464E', rail: '#08191E',
+      border: '#335861', edge: '#6A98A0', ink: '#E6F6F6', muted: '#A9CACD', accent: '#FF9F8A',
+      success: '#7FD9AD', warn: '#F3CB74', error: '#FF98B0',
+    },
+    copy: {
+      en: { name: 'Coral Reef', description: 'Lagoon teal set off by living coral, from shallows to deep.' },
+      zh: { name: '珊瑚礁', description: '泻湖青绿衬着鲜活珊瑚，由浅滩潜入深海。' },
+    },
+  },
+  ...FESTIVAL_PRESETS,
 ];

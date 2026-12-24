@@ -33,6 +33,27 @@ test('the same palette populates the full live token set (surfaces, bubbles, cod
   }
 });
 
+test('diffs, hover cards, JSON trees, and loading states follow the theme and stay readable', () => {
+  for (const { id } of PRESETS.slice(1)) {
+    const { tokens } = appearanceFor({ ...DEFAULT_CHOICE, id });
+    assert.ok(Object.keys(tokens).length >= 150, `${id} should cover the full DSH token set`);
+    for (const mode of ['light', 'dark']) {
+      const color = name => tokens[`--dsw-alias-${name}`][mode];
+      for (const [foreground, background] of [
+        ['label-primary', 'file-diff-added-bg'], ['label-primary', 'file-diff-deleted-bg'], ['label-primary', 'bg-document-preview'],
+        ['label-document-preview', 'bg-document-preview'], ['label-primary-inverted', 'button-contrast-fill'],
+        ['hovercard-label-primary', 'hovercard-bg'], ['hovercard-label-secondary', 'hovercard-bg'],
+        ['hovercard-state-error', 'hovercard-bg'], ['hovercard-state-done', 'hovercard-bg'],
+        ['json-tree-string', 'markdown-code-block'], ['json-tree-property', 'markdown-code-block'], ['json-tree-icon', 'markdown-code-block'],
+      ]) {
+        const ratio = contrastRatio(color(foreground), color(background));
+        assert.ok(ratio >= 4.5, `${id}/${mode} ${foreground} on ${background}: ${ratio.toFixed(2)}`);
+      }
+      assert.notEqual(color('file-diff-added-bg'), color('file-diff-deleted-bg'));
+    }
+  }
+});
+
 test('split day/night pairing maps light tokens from light preset and dark tokens from darkId', () => {
   const paired = { ...DEFAULT_CHOICE, id: 'ink-wash', darkId: 'deep-space' };
   const { tokens } = appearanceFor(paired);

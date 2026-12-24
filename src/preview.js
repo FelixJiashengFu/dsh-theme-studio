@@ -1,6 +1,12 @@
 import { evaluateContrast, modePresetId, previewPalette, resolvedFont, resolvedRadius } from './appearance.js';
 import { glyph } from './controls.js';
 import { presetFor } from './state.js';
+import { antigravityAppTheme } from './antigravity.js';
+import { festivalArtPath, renderedWallpaper, wallpaperSvg } from './wallpaper.js';
+import { upcomingFestivals } from './festivals.js';
+
+/** Artwork ships beside the bundle; the build maps each path to its revisioned URL. */
+const artImage = path => `url("${STUDIO_ART[path]}")`;
 
 function paletteVariables(palette) {
   const vars = {};
@@ -110,7 +116,61 @@ function renderPaletteScene(palette, report, t, onCopyHex) {
         h('strong', null, `${stat.ratio.toFixed(1)}:1 ${stat.grade}`)))));
 }
 
-export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], hostScheme, onCopyHex, t }) {
+// Color vision deficiency matrices at full severity (Machado, Oliveira & Fernandes, 2009).
+// They apply in linear RGB, which is also the default space of SVG filters.
+const visionMatrices = {
+  protan: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+  deutan: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881],
+  tritan: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039],
+};
+export const VISION_MODES = ['normal', ...Object.keys(visionMatrices)];
+
+export function VisionFilters() {
+  return h('svg', { className: 'tsw__visually-hidden', 'aria-hidden': true, focusable: false },
+    Object.entries(visionMatrices).map(([id, m]) => h('filter', { key: id, id: `tsw-vision-${id}` },
+      h('feColorMatrix', {
+        type: 'matrix',
+        values: [0, 3, 6].map(row => `${m[row]} ${m[row + 1]} ${m[row + 2]} 0 0`).join(' ') + ' 0 0 0 1 0',
+      }))));
+}
+
+/** Mirrors the App's Home view using the very seeds and art that the export writes. */
+function AntigravityScene({ value, mode, customThemes, wallpapers, t }) {
+  const { seeds, art } = React.useMemo(() => {
+    const palette = previewPalette(value, mode, customThemes);
+    const theme = antigravityAppTheme(value, mode, { customThemes, wallpapers });
+    const presetId = modePresetId(value, mode);
+    const picture = renderedWallpaper(palette, { presetId, mode, slot: 'home' });
+    const image = () => (picture
+      ? artImage(picture.path)
+      : `url("data:image/svg+xml,${encodeURIComponent(wallpaperSvg(palette, { presetId, slot: 'home' }))}")`);
+    return {
+      seeds: theme.seeds,
+      art: wallpapers ? { backgroundImage: image(), opacity: theme.wallpapers.home.opacity } : { backgroundImage: 'none' },
+    };
+  }, [value, mode, customThemes, wallpapers]);
+  const vars = Object.fromEntries(Object.entries(seeds).map(([key, color]) => [`--tsw-ag-${key}`, color]));
+  return h('div', { className: 'tsw__ag', style: vars, 'aria-label': t('agSampleLabel') },
+    h('div', { className: 'tsw__ag-side' },
+      h('strong', null, 'Antigravity'),
+      h('span', { className: 'tsw__ag-row tsw__ag-row--on' }, t('agSampleNew')),
+      h('span', { className: 'tsw__ag-row' }, t('sampleProject')),
+      h('span', { className: 'tsw__ag-row' }, t('railTools'))),
+    h('div', { className: 'tsw__ag-main' },
+      h('div', { className: 'tsw__ag-art', style: art, 'aria-hidden': true }),
+      h('div', { className: 'tsw__ag-hero' },
+        h('strong', null, t('agSampleGreeting')),
+        h('div', { className: 'tsw__ag-composer' },
+          h('span', null, t('agSampleComposer')),
+          h('b', null, glyph('arrow', 12))),
+        h('div', { className: 'tsw__ag-chips' },
+          h('span', { style: { color: seeds.success } }, t('sampleStatus')),
+          h('span', { style: { color: seeds.warning } }, t('sampleWarn')),
+          h('span', { style: { color: seeds.error } }, t('roleError')),
+          h('code', null, 'themes/*.json')))));
+}
+
+export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], hostScheme, onCopyHex, wallpapers = true, t }) {
   const palette = previewPalette(value, mode, customThemes);
   const report = evaluateContrast(value, mode, customThemes);
   const modePreset = modePresetId(value, mode);
@@ -138,11 +198,46 @@ export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], h
             : h('span', { className: 'tsw__visually-hidden' }, `${t(label)} ${palette[role]}`))),
       h('span', { className: 'tsw__sheet-grade', title: `${t('contrastText')} ${report.text.ratio.toFixed(1)}:1` },
         report.text.grade))),
+  scene !== 'antigravity' && presetFor(modePreset, customThemes).group === 'festival' && h('div', {
+    className: 'tsw__sheet-art', 'aria-hidden': true, style: { backgroundImage: artImage(festivalArtPath(modePreset, mode, 'home')) },
+  }),
   scene === 'controls'
     ? renderControlsScene(t)
     : scene === 'palette'
       ? renderPaletteScene(palette, report, t, onCopyHex)
-      : renderChatScene(t));
+      : scene === 'antigravity'
+        ? h(AntigravityScene, { value, mode, customThemes, wallpapers, t })
+        : renderChatScene(t));
+}
+
+const FEATURED_FESTIVALS = 5;
+
+export function FestivalShelf({ t, mode, selectedId, onSelect }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const festivals = React.useMemo(() => upcomingFestivals(), []);
+  const dateFormat = React.useMemo(() => new Intl.DateTimeFormat(t('exportLanguage') === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' }), [t]);
+  const listId = React.useId();
+  const countdown = ({ active, daysUntil }) => {
+    if (active) return t('festivalNow');
+    return daysUntil === 1 ? t('festivalTomorrow') : t('festivalIn', { days: daysUntil });
+  };
+  return h('section', { className: 'tsw__festivals', 'aria-label': t('festivalTitle') },
+    h('div', { className: 'tsw__library-heading' },
+      h('div', null,
+        h('h2', null, t('festivalTitle')),
+        h('p', null, t('festivalHelp', { count: festivals.length }))),
+      studioButton(expanded ? t('festivalLess') : t('festivalAll', { count: festivals.length }), {
+        'aria-expanded': expanded, 'aria-controls': listId, onClick: () => setExpanded(!expanded),
+      })),
+    h('ul', { className: 'tsw__festival-grid', id: listId }, (expanded ? festivals : festivals.slice(0, FEATURED_FESTIVALS)).map(({ preset, observance }, index) =>
+      h('li', { key: preset.id, 'data-featured': index === 0 ? '' : undefined },
+        h('button', { type: 'button', className: 'tsw__festival', 'aria-pressed': selectedId === preset.id, onClick: event => onSelect(preset.id, event.currentTarget) },
+          h('span', { className: 'tsw__festival-art', 'aria-hidden': true, style: { backgroundImage: artImage(festivalArtPath(preset.id, mode, index === 0 ? 'home' : 'card')) } }),
+          h('span', { className: 'tsw__festival-copy' },
+            h('strong', null, t(`name.${preset.id}`)),
+            observance && h('span', { className: 'tsw__festival-when', 'data-active': observance.active ? '' : undefined }, countdown(observance)),
+            observance && h('span', { className: 'tsw__festival-date', title: preset.when.sighted ? t('festivalSighted') : undefined }, dateFormat.format(observance.date)),
+            index === 0 && h('span', { className: 'tsw__festival-date' }, t(`description.${preset.id}`))))))));
 }
 
 export function ThemeCard({ item, t, selected, pairedDark, applied, favorite, onSelect, onFavorite, onDelete }) {

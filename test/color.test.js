@@ -86,6 +86,6 @@ test('accent harmonies and WCAG grade labels return valid normalized outputs', (
   assert.ok(picks.every(hex => /^#[0-9A-F]{6}$/.test(hex)));
   assert.equal(wcagGrade(7.5), 'AAA');
   assert.equal(wcagGrade(5.0), 'AA');
-  assert.equal(wcagGrade(3.2), 'AA+');
+  assert.equal(wcagGrade(3.2), 'AA-L', '3:1 is only enough for large text');
   assert.equal(wcagGrade(2.0), 'LOW');
 });

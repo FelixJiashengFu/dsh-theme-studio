@@ -1,5 +1,6 @@
 import { PRESETS } from './presets.js';
 import { PALETTE_ROLES, normalizeHex, synthesizeCustomPalette, validHex } from './color.js';
+import { isAntigravityTheme, paletteFromAntigravity, stripJsonComments } from './interop.js';
 
 export const STORAGE_KEY = 'theme-studio:preferences:v3';
 export const V2_STORAGE_KEY = 'theme-studio:preferences:v2';
@@ -227,16 +228,34 @@ function hasForbiddenKeys(node, depth = 0) {
   return false;
 }
 
+function importAntigravityTheme(parsed, existingCustomThemes) {
+  const converted = paletteFromAntigravity(parsed);
+  if (!converted) return { ok: false, error: 'importNoColors' };
+  const { mode, ...theme } = converted;
+  const known = existingCustomThemes.find(item => item.id === theme.id);
+  if (!known && existingCustomThemes.length >= MAX_CUSTOM_THEMES) return { ok: false, error: 'creatorLimit' };
+  // The light and dark files of one theme share a name, so the second import completes the pair.
+  const other = mode === 'light' ? 'dark' : 'light';
+  const seedKey = `${other}Bg`;
+  const merged = normalizeCustomTheme(known
+    ? { ...theme, [other]: known[other], seed: { ...theme.seed, [seedKey]: known.seed[seedKey] } }
+    : theme);
+  return merged
+    ? { ok: true, choice: normalizeChoice({ id: merged.id }, [merged]), customThemes: Object.freeze([merged]) }
+    : { ok: false, error: 'importInvalid' };
+}
+
 export function parseImportedTheme(rawText, existingCustomThemes = []) {
   if (typeof rawText !== 'string' || !rawText.trim()) return { ok: false, error: 'importInvalid' };
   if (rawText.length > MAX_IMPORT_CHARS) return { ok: false, error: 'importTooLarge' };
   let parsed;
   try {
-    parsed = JSON.parse(rawText);
+    parsed = JSON.parse(stripJsonComments(rawText));
   } catch {
     return { ok: false, error: 'importInvalid' };
   }
   if (!isPlainObject(parsed) || hasForbiddenKeys(parsed)) return { ok: false, error: 'importInvalid' };
+  if (parsed.format === undefined && isAntigravityTheme(parsed)) return importAntigravityTheme(parsed, existingCustomThemes);
   if (parsed.format !== 'dsh-theme-studio' || (parsed.version !== 3 && parsed.version !== 2)) {
     return { ok: false, error: 'importUnsupported' };
   }
@@ -399,6 +418,13 @@ export function createStudio({ storage, runtime }) {
     }
   }
 
+  /** Repaints when the theme on screen was just edited or completed by an import. */
+  function refreshIfShown(id) {
+    const shown = state.trial ?? state.applied;
+    if (shown.id !== id && shown.darkId !== id) return;
+    try { runtime.render(shown, state.customThemes); } catch { /* surface on next explicit render */ }
+  }
+
   return {
     getSnapshot: () => state,
     subscribe(listener) {
@@ -436,9 +462,7 @@ export function createStudio({ storage, runtime }) {
       const alreadyExists = state.customThemes.some(item => item.id === theme.id);
       if (!alreadyExists && state.customThemes.length >= MAX_CUSTOM_THEMES) return null;
       save({}, { customChange: { id: theme.id, theme } });
-      if (state.applied.id === theme.id || state.applied.darkId === theme.id) {
-        try { runtime.render(state.trial ?? state.applied, state.customThemes); } catch { /* surface on next explicit render */ }
-      }
+      refreshIfShown(theme.id);
       return theme;
     },
     deleteCustomTheme(id) {
@@ -469,6 +493,7 @@ export function createStudio({ storage, runtime }) {
       if (!parsed.ok) return parsed;
       for (const theme of parsed.customThemes) {
         save({}, { customChange: { id: theme.id, theme } });
+        refreshIfShown(theme.id);
       }
       return { ok: true, choice: normalizeChoice(parsed.choice, state.customThemes), importedCustom: parsed.customThemes };
     },

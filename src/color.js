@@ -85,7 +85,8 @@ export function contrastRatio(a, b) {
 export function wcagGrade(ratio) {
   if (ratio >= 7) return 'AAA';
   if (ratio >= 4.5) return 'AA';
-  if (ratio >= 3) return 'AA+';
+  // 3:1 only satisfies WCAG AA for large text, so never label it as better than AA.
+  if (ratio >= 3) return 'AA-L';
   return 'LOW';
 }
 
