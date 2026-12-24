@@ -6,7 +6,8 @@ const ids = [
   'default', 'sunset', 'forest', 'neon', 'pixel', 'parchment', 'enamel', 'rose-ink',
   'glacier', 'graphite', 'deep-space', 'aurora', 'amber-terminal', 'high-contrast',
   'sakura', 'desert-dusk', 'kyoto-matcha', 'nordic-fjord', 'terracotta', 'lavender-dusk',
-  'monokai-craft', 'cyber-jade', 'blueprint', 'ink-wash',
+  'monokai-craft', 'cyber-jade', 'blueprint', 'ink-wash', 'dunhuang', 'celadon',
+  'palace-gold', 'navy-brass', 'cherry-cola', 'lemon-soda', 'synthwave', 'coral-reef',
 ];
 const groups = ['cool', 'expressive', 'native', 'studio', 'warm'];
 const modes = ['light', 'dark'];
@@ -34,7 +35,7 @@ function assertContrast(preset, mode, foreground, background, minimum = 4.5) {
   assert.ok(ratio >= minimum, `${preset.id}/${mode} ${foreground} on ${background}: ${ratio.toFixed(3)} < ${minimum}`);
 }
 
-test('ships all 24 ordered preset IDs, preserving all 16 existing IDs in exact order', () => {
+test('ships all 32 ordered preset IDs, preserving the 24 IDs from 3.0 in exact order', () => {
   assert.ok(Array.isArray(PRESETS));
   assert.deepEqual(PRESETS.map(({ id }) => id), ids);
   assert.equal(PRESETS[0].group, 'native');

@@ -1,9 +1,9 @@
 {
   "name": "@local/theme-studio",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Full-surface bilingual Theme Studio for DeepSeek Harness: 24 light/dark presets, split day/night pairing, custom WCAG palette creator, syntax highlighting, and JSON/CSS export.",
+  "description": "Bilingual Theme Studio for DeepSeek Harness: 32 light/dark presets, day/night pairing, a WCAG-safe palette creator, and export to Antigravity App, CLI, and IDE.",
   "engines": { "dsh": "^0.3.0-rc.4" },
   "exports": {
     ".": "./index.js",
@@ -11,10 +11,11 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs"],
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs/*.md", "docs/preview.svg"],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "antigravity": "node scripts/antigravity.mjs"
   },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

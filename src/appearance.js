@@ -1,4 +1,7 @@
-import { PALETTE_SURFACES, applySurfaceTransforms, blendHex, contrastRatio, deriveShikiTokens, hexWithAlpha, tuneAccent, wcagGrade } from './color.js';
+import {
+  PALETTE_SURFACES, applySurfaceTransforms, blendHex, contrastRatio, deriveShikiTokens,
+  ensureContrast, hexWithAlpha, tuneAccent, wcagGrade,
+} from './color.js';
 import { normalizeChoice, presetFor } from './state.js';
 
 export const PACKAGE_ID = '@local/theme-studio';
@@ -80,6 +83,37 @@ const fullSurfaceAliases = {
   '--dsw-specific-sidebar-glass-fill': 'sidebarGlass',
   '--dsw-specific-sidebar-glass-hover': 'sidebarGlassHover',
   '--dsw-specific-sidebar-glass-collapsed-hover': 'hoverBg',
+
+  // Diffs, hover cards, JSON trees, loading states, and illustrations. Each one
+  // is both declared and consumed by the DSH 0.3.0-rc.4 client.
+  '--dsw-alias-bg-skeleton': 'skeleton',
+  '--dsw-alias-bg-mask-drop': 'dropMask',
+  '--dsw-alias-bg-document-preview': 'documentBg',
+  '--dsw-alias-label-document-preview': 'muted',
+  '--dsw-alias-label-dimmed': 'inkFaint',
+  '--dsw-alias-label-primary-inverted': 'bg',
+  '--dsw-alias-label-shimmer': 'shimmer',
+  '--dsw-alias-button-contrast-fill': 'ink',
+  '--dsw-alias-interactive-bg-hover-danger': 'dangerHover',
+  '--dsw-alias-file-diff-added-bg': 'diffAddedBg',
+  '--dsw-alias-file-diff-added-gutter': 'diffAddedGutter',
+  '--dsw-alias-file-diff-added-marker': 'success',
+  '--dsw-alias-file-diff-deleted-bg': 'diffDeletedBg',
+  '--dsw-alias-file-diff-deleted-gutter': 'diffDeletedGutter',
+  '--dsw-alias-file-diff-deleted-marker': 'error',
+  '--dsw-alias-code-diff-added': 'codeDiffAdded',
+  '--dsw-alias-code-diff-deleted': 'codeDiffDeleted',
+  '--dsw-alias-hovercard-bg': 'toastBg',
+  '--dsw-alias-hovercard-label-primary': 'toastLabel',
+  '--dsw-alias-hovercard-label-secondary': 'hovercardMuted',
+  '--dsw-alias-hovercard-label-tertiary': 'hovercardMuted',
+  '--dsw-alias-hovercard-state-done': 'hovercardDone',
+  '--dsw-alias-hovercard-state-error': 'hovercardError',
+  '--dsw-alias-illustration-background': 'raised',
+  '--dsw-alias-illustration-surface': 'artSurface',
+  '--dsw-alias-illustration-backing': 'artBacking',
+  '--dsw-alias-illustration-detail': 'artDetail',
+  '--dsw-specific-file-upload-track': 'hoverBg',
 };
 
 const accentAliases = {
@@ -106,6 +140,12 @@ const accentAliases = {
   '--dsw-alias-state-business-tertiary': 'accentSoft',
   '--dsw-alias-trajectory-accent': 'accent',
   '--dsw-specific-sidebar-nav-item-active-accent': 'accentSoft',
+  '--dsw-alias-brand-primary-new-colorprimary-new-color': 'accent',
+  '--dsw-specific-sidebar-right-flash': 'accent',
+  '--dsw-alias-bg-document-selection': 'selection',
+  '--dsw-alias-label-deep-diving': 'accent',
+  '--dsw-alias-label-deep-diving-shimmer': 'accentFaint',
+  '--dsw-alias-chart-messages': 'accent',
 };
 
 const shikiAliases = {
@@ -118,6 +158,15 @@ const shikiAliases = {
   '--shiki-token-string-expression': 'stringExpression',
   '--shiki-token-punctuation': 'punctuation',
   '--shiki-token-link': 'link',
+  '--dsw-alias-json-tree-property': 'keyword',
+  '--dsw-alias-json-tree-string': 'string',
+  '--dsw-alias-json-tree-number': 'constant',
+  '--dsw-alias-json-tree-keyword': 'function',
+  '--dsw-alias-json-tree-punctuation': 'punctuation',
+  '--dsw-alias-json-tree-icon': 'comment',
+  '--dsw-alias-chart-tools': 'constant',
+  '--dsw-alias-chart-system': 'comment',
+  '--dsw-alias-state-done-primary': 'constant',
 };
 
 const radiusScales = {
@@ -160,6 +209,10 @@ export function previewPalette(value, mode, customThemes = []) {
   const codeBg = blendHex(transformed.surface, transformed.bg, isLight ? 0.52 : 0.65);
   const codeStyle = resolvedCodeTheme(choice);
   const shiki = deriveShikiTokens({ ...transformed, accent }, mode, codeBg, codeStyle === 'auto' ? 'harmonized' : codeStyle);
+  // DSH paints toasts and hover cards as dark plates in both modes.
+  const toastBg = isLight ? transformed.ink : transformed.overlay;
+  const toastLabel = isLight ? transformed.bg : transformed.ink;
+  const onPlate = (color, amount) => ensureContrast(blendHex(color, '#FFFFFF', amount), [toastBg], 'dark', 4.5);
 
   return {
     ...transformed,
@@ -186,9 +239,29 @@ export function previewPalette(value, mode, customThemes = []) {
     scrollHover: transformed.edge,
     successSoft: blendHex(transformed.bg, transformed.success, isLight ? 0.12 : 0.18),
     warnSoft: blendHex(transformed.bg, transformed.warn, isLight ? 0.14 : 0.2),
-    toastBg: isLight ? transformed.ink : transformed.overlay,
-    toastLabel: isLight ? transformed.bg : transformed.ink,
+    toastBg,
+    toastLabel,
     toastAction: isLight ? blendHex(accent, '#FFFFFF', 0.44) : accent,
+    skeleton: hexWithAlpha(transformed.ink, isLight ? 0.06 : 0.1),
+    dropMask: hexWithAlpha(transformed.bg, 0.7),
+    documentBg: blendHex(transformed.bg, transformed.raised, 0.5),
+    inkFaint: blendHex(transformed.muted, transformed.bg, 0.5),
+    shimmer: hexWithAlpha(transformed.ink, isLight ? 0.3 : 0.45),
+    dangerHover: hexWithAlpha(transformed.error, isLight ? 0.08 : 0.16),
+    diffAddedBg: blendHex(transformed.bg, transformed.success, isLight ? 0.13 : 0.17),
+    diffAddedGutter: blendHex(transformed.bg, transformed.success, isLight ? 0.08 : 0.1),
+    diffDeletedBg: blendHex(transformed.bg, transformed.error, isLight ? 0.13 : 0.17),
+    diffDeletedGutter: blendHex(transformed.bg, transformed.error, isLight ? 0.08 : 0.1),
+    codeDiffAdded: hexWithAlpha(transformed.success, isLight ? 0.1 : 0.14),
+    codeDiffDeleted: hexWithAlpha(transformed.error, isLight ? 0.1 : 0.14),
+    hovercardMuted: ensureContrast(blendHex(toastLabel, toastBg, 0.28), [toastBg], 'dark', 4.5),
+    hovercardDone: onPlate(shiki.constant, isLight ? 0.44 : 0),
+    hovercardError: onPlate(transformed.error, isLight ? 0.44 : 0),
+    artSurface: isLight ? blendHex(transformed.raised, transformed.border, 0.5) : blendHex(transformed.border, transformed.edge, 0.45),
+    artBacking: isLight ? blendHex(transformed.border, transformed.edge, 0.5) : transformed.border,
+    artDetail: isLight ? blendHex(transformed.border, transformed.edge, 0.5) : transformed.edge,
+    selection: hexWithAlpha(accent, isLight ? 0.26 : 0.36),
+    accentFaint: blendHex(accent, transformed.bg, 0.5),
     shiki,
   };
 }

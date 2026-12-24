@@ -7,7 +7,10 @@ const read = name => readFile(new URL(name, root), 'utf8');
 const manifest = JSON.parse(await read('package.json'));
 if (manifest.name !== PACKAGE_ID) throw new Error(`The override owner must be ${manifest.name}`);
 const css = await read('src/studio.css');
-const order = ['presets', 'color', 'state', 'appearance', 'messages', 'controls', 'preview', 'page', 'entry'];
+const order = [
+  'presets', 'color', 'hash', 'interop', 'state', 'appearance', 'zip', 'wallpaper', 'antigravity',
+  'messages', 'controls', 'preview', 'page', 'entry',
+];
 
 // These Client units use top-level named imports and exported const/functions
 // only. Inline in dependency order into one DSH factory (no runtime loader/CDN).

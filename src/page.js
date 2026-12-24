@@ -7,10 +7,27 @@ import {
 import { MODES, appearanceFor, evaluateContrast, exportCssSnippet, modePresetId, previewPalette } from './appearance.js';
 import { GROUPS } from './messages.js';
 import { Segment, glyph, studioButton } from './controls.js';
-import { PreviewSheet, ThemeCard, themeDescription, themeDisplayName } from './preview.js';
+import { ANTIGRAVITY_CLI_DIR, ANTIGRAVITY_PLUGIN_DIR, ANTIGRAVITY_TARGETS, antigravityArchive } from './antigravity.js';
+import { PreviewSheet, ThemeCard, VISION_MODES, VisionFilters, themeDescription, themeDisplayName } from './preview.js';
 
-const SCENES = ['chat', 'controls', 'palette'];
-const TUNER_TABS = ['color', 'style', 'craft'];
+const SCENES = ['chat', 'controls', 'palette', 'antigravity'];
+const TUNER_TABS = ['color', 'style', 'craft', 'antigravity'];
+const HISTORY_LIMIT = 30;
+const HISTORY_MERGE_MS = 900;
+
+/**
+ * Adds a draft to the undo stack. Edits that share a mergeKey in quick succession,
+ * such as one drag across the color picker, collapse into a single undo step.
+ */
+export function pushHistory(stack, next, { mergeKey = null, now = Date.now() } = {}) {
+  if (equalChoices(stack.entries[stack.index], next)) return stack;
+  const kept = stack.entries.slice(0, stack.index + 1);
+  if (mergeKey && stack.mergeKey === mergeKey && now - stack.at < HISTORY_MERGE_MS && kept.length > 1) kept.pop();
+  const entries = [...kept, next].slice(-HISTORY_LIMIT);
+  return { entries, index: entries.length - 1, mergeKey, at: now };
+}
+
+const freshHistory = choice => ({ entries: [choice], index: 0, mergeKey: null, at: 0 });
 
 export function filterPresets({ category, favoritesOnly, favorites, query, customThemes = [] }) {
   const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -51,9 +68,9 @@ async function writeClipboard(text) {
   return false;
 }
 
-function triggerJsonDownload(filename, payload) {
+function triggerDownload(filename, content, type) {
   if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof Blob === 'undefined') return false;
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -61,11 +78,12 @@ function triggerJsonDownload(filename, payload) {
   document.body.append(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Some engines read the blob after click() returns.
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
   return true;
 }
 
-function ColorTab({ value, baseMode, customThemes, t, edit, rawHex, setHex, invalidHex, hexErrorId }) {
+function ColorTab({ panel, value, baseMode, customThemes, t, edit, rawHex, setHex, invalidHex, hexErrorId }) {
   const hexId = React.useId();
   const baseAccent = presetFor(modePresetId(value, baseMode), customThemes)[baseMode].accent;
   const harmonies = accentHarmonies(value.accent ?? baseAccent, baseAccent);
@@ -74,14 +92,14 @@ function ColorTab({ value, baseMode, customThemes, t, edit, rawHex, setHex, inva
   const lightStats = evaluateContrast(value, 'light', customThemes);
   const darkStats = evaluateContrast(value, 'dark', customThemes);
 
-  return h('div', { className: 'tsw__tab-panel', role: 'tabpanel' },
+  return h('div', { className: 'tsw__tab-panel', role: 'tabpanel', ...panel },
     h('div', { className: 'tsw__accent-control' },
       h('div', { className: 'tsw__field-label' }, t('accent')),
       h('div', { className: 'tsw__accent-inputs' },
         h('input', {
           type: 'color', value: value.accent ?? baseAccent, 'aria-label': t('pick'),
           onChange: event => {
-            edit({ accent: event.target.value.toUpperCase() });
+            edit({ accent: event.target.value.toUpperCase() }, 'accent');
             setHex(null);
           },
         }),
@@ -143,8 +161,8 @@ function ColorTab({ value, baseMode, customThemes, t, edit, rawHex, setHex, inva
     }));
 }
 
-function StyleTab({ value, t, edit }) {
-  return h('div', { className: 'tsw__tab-panel', role: 'tabpanel' },
+function StyleTab({ panel, value, t, edit }) {
+  return h('div', { className: 'tsw__tab-panel', role: 'tabpanel', ...panel },
     h(Segment, {
       label: t('radius'), value: value.radius, options: tuneOptions(RADIUS_OPTIONS, 'radius', t),
       onChange: radius => edit({ radius }), legend: true, variant: 'field',
@@ -168,7 +186,7 @@ function StyleTab({ value, t, edit }) {
 }
 
 function CraftTab({
-  value, customThemes, t, edit, onSaveCustom, onCopyJson, onDownloadJson, onCopyCss, onImportJson, craftNotice,
+  panel, value, customThemes, t, edit, onSaveCustom, onCopyJson, onDownloadJson, onCopyCss, onImportJson, craftNotice,
 }) {
   const [name, setName] = React.useState('');
   const [lightBg, setLightBg] = React.useState('#F5F2EA');
@@ -177,12 +195,24 @@ function CraftTab({
   const [nameError, setNameError] = React.useState(false);
   const [showImport, setShowImport] = React.useState(false);
   const [importText, setImportText] = React.useState('');
+  const [editingId, setEditingId] = React.useState(null);
   const nameId = React.useId();
   const darkSelectId = React.useId();
   const presets = allPresets(customThemes);
   const splitActive = value.darkId !== null;
   const synthesized = synthesizeCustomPalette({ lightBg, darkBg, accent: seedAccent });
-  const atLimit = customThemes.length >= MAX_CUSTOM_THEMES;
+  const current = presetFor(value.id, customThemes);
+  const editing = customThemes.find(item => item.id === editingId) ?? null;
+  const atLimit = !editing && customThemes.length >= MAX_CUSTOM_THEMES;
+
+  function loadSeeds(theme, id) {
+    setEditingId(id);
+    setName(id ? theme.name : '');
+    setLightBg(id ? theme.seed.lightBg : theme.light.bg);
+    setDarkBg(id ? theme.seed.darkBg : presetFor(value.darkId ?? value.id, customThemes).dark.bg);
+    setSeedAccent(id ? theme.seed.accent : value.accent ?? theme.light.accent);
+    setNameError(false);
+  }
 
   function toggleSplit() {
     if (splitActive) {
@@ -198,8 +228,8 @@ function CraftTab({
     const trimmed = name.trim();
     if (!trimmed) { setNameError(true); return; }
     setNameError(false);
-    const saved = onSaveCustom({ name: trimmed, lightBg, darkBg, accent: seedAccent });
-    if (saved) setName('');
+    const saved = onSaveCustom({ ...(editing ? { id: editing.id } : {}), name: trimmed, lightBg, darkBg, accent: seedAccent });
+    if (saved) { setName(''); setEditingId(null); }
   }
 
   function submitImport() {
@@ -209,7 +239,7 @@ function CraftTab({
     }
   }
 
-  return h('div', { className: 'tsw__tab-panel tsw__craft-panel', role: 'tabpanel' },
+  return h('div', { className: 'tsw__tab-panel tsw__craft-panel', role: 'tabpanel', ...panel },
     h('div', { className: 'tsw__craft-block' },
       h('div', { className: 'tsw__field-label' }, t('splitTitle')),
       h('p', { className: 'tsw__hint' }, t('splitHelp')),
@@ -231,8 +261,16 @@ function CraftTab({
             glyph('chevronDown', 14))))),
 
     h('form', { className: 'tsw__craft-block', onSubmit: submitCreator },
-      h('div', { className: 'tsw__field-label' }, t('creatorTitle')),
-      h('p', { className: 'tsw__hint' }, t('creatorHelp')),
+      h('div', { className: 'tsw__field-label' }, editing ? t('creatorEditing', { name: editing.name }) : t('creatorTitle')),
+      h('p', { className: 'tsw__hint' }, t(editing ? 'creatorEditHelp' : 'creatorHelp')),
+      h('div', { className: 'tsw__share-actions' },
+        studioButton(t('creatorFromCurrent'), { variant: 'compact', icon: 'swatches', onClick: () => loadSeeds(current, null) }),
+        editing
+          ? studioButton(t('creatorCancelEdit'), { variant: 'compact', icon: 'close', onClick: () => { setEditingId(null); setName(''); } })
+          : studioButton(t('creatorEdit'), {
+              variant: 'compact', icon: 'sliders', disabled: !current.custom,
+              title: current.custom ? undefined : t('creatorEditOnlyCustom'), onClick: () => loadSeeds(current, current.id),
+            })),
       h('label', { className: 'tsw__visually-hidden', htmlFor: nameId }, t('creatorName')),
       h('input', {
         id: nameId, className: 'tsw__text-input', type: 'text', maxLength: 40,
@@ -252,7 +290,7 @@ function CraftTab({
           h('i', { style: { background: synthesized.dark.accent } }), 'Aa')),
       h('button', {
         type: 'submit', className: 'tsw__button tsw__button--compact', disabled: atLimit,
-      }, glyph('plus', 14), t('creatorSave')),
+      }, glyph(editing ? 'check' : 'plus', 14), t(editing ? 'creatorUpdate' : 'creatorSave')),
       atLimit && h('p', { className: 'tsw__hint' }, t('creatorLimit'))),
 
     h('div', { className: 'tsw__craft-block' },
@@ -280,12 +318,30 @@ function CraftTab({
       }, craftNotice.text)));
 }
 
+const ANTIGRAVITY_PATHS = { app: ANTIGRAVITY_PLUGIN_DIR, cli: ANTIGRAVITY_CLI_DIR };
+
+function AntigravityTab({ panel, t, wallpapers, onWallpapers, onDownload, notice }) {
+  return h('div', { className: 'tsw__tab-panel tsw__craft-panel', role: 'tabpanel', ...panel },
+    h('div', { className: 'tsw__craft-block' },
+      h('div', { className: 'tsw__field-label' }, t('agTitle')),
+      h('p', { className: 'tsw__hint' }, t('agHelp')),
+      notice && h('p', { className: notice.error ? 'tsw__field-error' : 'tsw__hint tsw__hint--strong', role: 'status' }, notice.text)),
+    ANTIGRAVITY_TARGETS.map(target => h('div', { className: 'tsw__craft-block', key: target },
+      h('div', { className: 'tsw__field-label' }, t(`ag.${target}.title`)),
+      h('p', { className: 'tsw__hint' }, t(`ag.${target}.help`),
+        ANTIGRAVITY_PATHS[target] && h('code', { className: 'tsw__path' }, ANTIGRAVITY_PATHS[target])),
+      target === 'app' && h('label', { className: 'tsw__check' },
+        h('input', { type: 'checkbox', checked: wallpapers, onChange: event => onWallpapers(event.target.checked) }),
+        h('span', null, t('agWallpapers'))),
+      studioButton(t(`ag.${target}.download`), { variant: 'compact', icon: 'download', onClick: () => onDownload(target) }))),
+    h('p', { className: 'tsw__hint' }, t('agLimits')));
+}
+
 export function ThemeStudioPage({ studio, t, useTheme }) {
   const state = React.useSyncExternalStore(studio.subscribe, studio.getSnapshot);
   const hostScheme = typeof useTheme === 'function' ? useTheme(s => s?.active?.colorScheme ?? null) : null;
-  const [history, setHistory] = React.useState(() => [state.applied]);
-  const [historyIndex, setHistoryIndex] = React.useState(0);
-  const draft = history[historyIndex] ?? state.applied;
+  const [history, setHistory] = React.useState(() => freshHistory(state.applied));
+  const draft = history.entries[history.index];
   const [rawHex, setHex] = React.useState(null);
   const [previewMode, setPreviewMode] = React.useState('compare');
   const [scene, setScene] = React.useState('chat');
@@ -297,6 +353,9 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
   const [restoreFeedback, setRestoreFeedback] = React.useState(null);
   const [craftNotice, setCraftNotice] = React.useState(null);
   const [favoriteTouched, setFavoriteTouched] = React.useState(false);
+  const [vision, setVision] = React.useState('normal');
+  const [wallpapers, setWallpapers] = React.useState(true);
+  const [antigravityNotice, setAntigravityNotice] = React.useState(null);
 
   const previewRef = React.useRef(null);
   const libraryRef = React.useRef(null);
@@ -307,6 +366,8 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
   const focusPreview = React.useRef(false);
   const galleryHint = React.useId();
   const hexErrorId = React.useId();
+  const tabsId = React.useId();
+  const panelProps = { id: `${tabsId}-panel`, 'aria-labelledby': `${tabsId}-${tunerTab}` };
 
   const allItems = allPresets(state.customThemes);
   const filtered = filterPresets({ category, favoritesOnly, favorites: state.favorites, query, customThemes: state.customThemes });
@@ -316,8 +377,8 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
   const canApply = hasDraft || !state.persistent || state.error === 'restore' || state.error === 'apply';
   const canRestore = !equalChoices(state.applied, DEFAULT_CHOICE) || Boolean(state.trial || state.error) || !state.persistent;
   const canTrial = hasDraft && !invalidHex;
-  const canUndo = historyIndex > 0;
-  const canRedo = historyIndex < history.length - 1;
+  const canUndo = history.index > 0;
+  const canRedo = history.index < history.entries.length - 1;
   const visibleModes = previewMode === 'compare' ? MODES : [previewMode];
   const appliedAppearance = appearanceFor(state.applied, state.customThemes);
   const activeTokenCount = appliedAppearance.tokens ? Object.keys(appliedAppearance.tokens).length : 0;
@@ -332,34 +393,29 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
     }
   }, [draft.id]);
 
-  function pushDraft(next, resetStack = false) {
-    if (resetStack) {
-      setHistory([next]);
-      setHistoryIndex(0);
-      return;
-    }
-    if (equalChoices(next, draft)) return;
-    setHistory(prev => {
-      const sliced = prev.slice(0, historyIndex + 1);
-      const updated = [...sliced, next];
-      return updated.length > 30 ? updated.slice(updated.length - 30) : updated;
-    });
-    setHistoryIndex(prev => Math.min(29, prev + 1));
+  function pushDraft(next, { reset = false, mergeKey } = {}) {
+    setHistory(stack => (reset ? freshHistory(next) : pushHistory(stack, next, { mergeKey })));
+    if (!reset && !equalChoices(next, draft)) setFeedback(null);
+  }
+
+  function editDraft(patch, mergeKey) {
+    pushDraft({ ...draft, ...patch }, { mergeKey });
+  }
+
+  function stepHistory(offset) {
+    setHistory(stack => ({
+      ...stack, index: Math.max(0, Math.min(stack.entries.length - 1, stack.index + offset)), mergeKey: null,
+    }));
+    setHex(null);
     setFeedback(null);
   }
 
   function undoDraft() {
-    if (!canUndo) return;
-    setHistoryIndex(index => Math.max(0, index - 1));
-    setHex(null);
-    setFeedback(null);
+    if (canUndo) stepHistory(-1);
   }
 
   function redoDraft() {
-    if (!canRedo) return;
-    setHistoryIndex(index => Math.min(history.length - 1, index + 1));
-    setHex(null);
-    setFeedback(null);
+    if (canRedo) stepHistory(1);
   }
 
   function endTrial() {
@@ -398,7 +454,7 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
       if (restore) setRestoreFeedback('error.apply');
       return;
     }
-    pushDraft(value, true);
+    pushDraft(value, { reset: true });
     setHex(null);
     setFeedback(restore ? null : { key: 'saved' });
     if (restore) setRestoreFeedback(studio.getSnapshot().persistent ? 'restored' : 'storageWarning');
@@ -435,7 +491,7 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
       setCraftNotice({ error: true, text: t('creatorLimit') });
       return null;
     }
-    pushDraft({ ...DEFAULT_CHOICE, id: saved.id, density: draft.density });
+    if (draft.id !== saved.id) pushDraft({ ...DEFAULT_CHOICE, id: saved.id, density: draft.density });
     setHex(null);
     setCraftNotice({ error: false, text: t('creatorSaved', { name: saved.name }) });
     return saved;
@@ -444,7 +500,7 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
   function handleDeleteCustom(item) {
     if (!studio.deleteCustomTheme(item.id)) return;
     if (draft.id === item.id || draft.darkId === item.id) {
-      pushDraft(studio.getSnapshot().applied, true);
+      pushDraft(studio.getSnapshot().applied, { reset: true });
     }
     setCraftNotice({ error: false, text: t('creatorDeleted', { name: item.name }) });
   }
@@ -461,7 +517,7 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
 
   function handleDownloadJson() {
     const payload = exportThemePayload(draft, state.customThemes);
-    const ok = triggerJsonDownload(`dsh-theme-${draft.id}.json`, payload);
+    const ok = triggerDownload(`dsh-theme-${draft.id}.json`, JSON.stringify(payload, null, 2), 'application/json');
     setCraftNotice({ error: !ok, text: t(ok ? 'downloadedJson' : 'copyFailed') });
   }
 
@@ -473,6 +529,14 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
     } catch {
       setCraftNotice({ error: true, text: t('copyFailed') });
     }
+  }
+
+  function handleAntigravityDownload(target) {
+    const { filename, bytes } = antigravityArchive(target, [draft], {
+      customThemes: state.customThemes, version: STUDIO_VERSION, wallpapers, language: t('exportLanguage'),
+    });
+    const ok = triggerDownload(filename, bytes, 'application/octet-stream');
+    setAntigravityNotice({ error: !ok, text: t(ok ? `ag.${target}.next` : 'downloadFailed', { file: filename }) });
   }
 
   async function handleCopyHex(hex) {
@@ -494,6 +558,18 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
     setHex(null);
     setCraftNotice({ error: false, text: t('importedOk') });
     return true;
+  }
+
+  function onTabKeyDown(event) {
+    const last = TUNER_TABS.length - 1;
+    const index = TUNER_TABS.indexOf(tunerTab);
+    const target = {
+      ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    setTunerTab(TUNER_TABS[target]);
+    event.currentTarget.children[target].focus();
   }
 
   function onPageKeyDown(event) {
@@ -573,11 +649,18 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
               label: t('mode'), value: previewMode,
               options: ['compare', ...MODES].map(mode => [mode, t(mode)]),
               onChange: setPreviewMode, variant: 'mode',
-            }))),
-        h('div', { className: 'tsw__sheets', 'data-mode': previewMode, 'data-sample-density': draft.density },
+            }),
+            h('span', { className: 'tsw__select-wrap' },
+              h('select', {
+                className: 'tsw__select tsw__select--small', value: vision, 'aria-label': t('vision'), title: t('vision'),
+                onChange: event => setVision(event.target.value),
+              }, VISION_MODES.map(id => h('option', { key: id, value: id }, t(`vision.${id}`)))),
+              glyph('chevronDown', 14)))),
+        h(VisionFilters),
+        h('div', { className: 'tsw__sheets', 'data-mode': previewMode, 'data-sample-density': draft.density, 'data-vision': vision },
           visibleModes.map(mode => h(PreviewSheet, {
             key: mode, mode, value: draft, scene, customThemes: state.customThemes,
-            hostScheme, onCopyHex: handleCopyHex, t,
+            hostScheme, onCopyHex: handleCopyHex, wallpapers, t,
           }))),
         h('div', { className: 'tsw__contrast-bar', 'aria-label': t('contrastBarLabel') },
           h('span', { className: 'tsw__contrast-summary' },
@@ -618,29 +701,33 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
       h('aside', { className: 'tsw__tuner', 'aria-label': t('customize') },
         h('div', { className: 'tsw__tuner-head' },
           h('h2', null, t('customize')),
-          h('div', { className: 'tsw__tabs', role: 'tablist', 'aria-label': t('tunerTabs') },
+          h('div', { className: 'tsw__tabs', role: 'tablist', 'aria-label': t('tunerTabs'), onKeyDown: onTabKeyDown },
             TUNER_TABS.map(id => h('button', {
-              key: id, type: 'button', role: 'tab', className: 'tsw__tab',
-              'aria-selected': tunerTab === id,
+              key: id, type: 'button', role: 'tab', className: 'tsw__tab', id: `${tabsId}-${id}`,
+              'aria-selected': tunerTab === id, 'aria-controls': `${tabsId}-panel`, tabIndex: tunerTab === id ? 0 : -1,
               onClick: () => setTunerTab(id),
             }, t(`tab.${id}`))))),
         tunerTab === 'color' && h(ColorTab, {
           value: draft, baseMode: previewMode === 'dark' ? 'dark' : previewMode === 'light' ? 'light' : (hostScheme ?? 'light'),
-          customThemes: state.customThemes, t, rawHex, setHex, invalidHex, hexErrorId,
-          edit: patch => pushDraft({ ...draft, ...patch }),
+          customThemes: state.customThemes, t, rawHex, setHex, invalidHex, hexErrorId, panel: panelProps,
+          edit: editDraft,
         }),
         tunerTab === 'style' && h(StyleTab, {
-          value: draft, t, edit: patch => pushDraft({ ...draft, ...patch }),
+          value: draft, t, edit: editDraft, panel: panelProps,
         }),
         tunerTab === 'craft' && h(CraftTab, {
-          value: draft, customThemes: state.customThemes, t,
-          edit: patch => pushDraft({ ...draft, ...patch }),
+          value: draft, customThemes: state.customThemes, t, panel: panelProps,
+          edit: editDraft,
           onSaveCustom: handleSaveCustom,
           onCopyJson: handleCopyJson,
           onDownloadJson: handleDownloadJson,
           onCopyCss: handleCopyCss,
           onImportJson: handleImportJson,
           craftNotice,
+        }),
+        tunerTab === 'antigravity' && h(AntigravityTab, {
+          t, panel: panelProps, wallpapers, onWallpapers: setWallpapers,
+          onDownload: handleAntigravityDownload, notice: antigravityNotice,
         }))),
 
     h('section', { className: 'tsw__library', 'aria-label': t('gallery') },

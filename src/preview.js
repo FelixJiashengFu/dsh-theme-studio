@@ -1,6 +1,8 @@
 import { evaluateContrast, modePresetId, previewPalette, resolvedFont, resolvedRadius } from './appearance.js';
 import { glyph } from './controls.js';
 import { presetFor } from './state.js';
+import { antigravityAppTheme } from './antigravity.js';
+import { wallpaperSvg } from './wallpaper.js';
 
 function paletteVariables(palette) {
   const vars = {};
@@ -110,7 +112,56 @@ function renderPaletteScene(palette, report, t, onCopyHex) {
         h('strong', null, `${stat.ratio.toFixed(1)}:1 ${stat.grade}`)))));
 }
 
-export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], hostScheme, onCopyHex, t }) {
+// Color vision deficiency matrices at full severity (Machado, Oliveira & Fernandes, 2009).
+// They apply in linear RGB, which is also the default space of SVG filters.
+const visionMatrices = {
+  protan: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+  deutan: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881],
+  tritan: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039],
+};
+export const VISION_MODES = ['normal', ...Object.keys(visionMatrices)];
+
+export function VisionFilters() {
+  return h('svg', { className: 'tsw__visually-hidden', 'aria-hidden': true, focusable: false },
+    Object.entries(visionMatrices).map(([id, m]) => h('filter', { key: id, id: `tsw-vision-${id}` },
+      h('feColorMatrix', {
+        type: 'matrix',
+        values: [0, 3, 6].map(row => `${m[row]} ${m[row + 1]} ${m[row + 2]} 0 0`).join(' ') + ' 0 0 0 1 0',
+      }))));
+}
+
+/** Mirrors the App's Home view using the very seeds and art that the export writes. */
+function AntigravityScene({ value, mode, customThemes, wallpapers, t }) {
+  const { seeds, art } = React.useMemo(() => {
+    const palette = previewPalette(value, mode, customThemes);
+    const svg = wallpapers && wallpaperSvg(palette, { presetId: modePresetId(value, mode), slot: 'home' });
+    return {
+      seeds: antigravityAppTheme(value, mode, { customThemes, wallpapers }).seeds,
+      art: svg ? `url("data:image/svg+xml,${encodeURIComponent(svg)}")` : 'none',
+    };
+  }, [value, mode, customThemes, wallpapers]);
+  const vars = Object.fromEntries(Object.entries(seeds).map(([key, color]) => [`--tsw-ag-${key}`, color]));
+  return h('div', { className: 'tsw__ag', style: vars, 'aria-label': t('agSampleLabel') },
+    h('div', { className: 'tsw__ag-side' },
+      h('strong', null, 'Antigravity'),
+      h('span', { className: 'tsw__ag-row tsw__ag-row--on' }, t('agSampleNew')),
+      h('span', { className: 'tsw__ag-row' }, t('sampleProject')),
+      h('span', { className: 'tsw__ag-row' }, t('railTools'))),
+    h('div', { className: 'tsw__ag-main' },
+      h('div', { className: 'tsw__ag-art', style: { backgroundImage: art }, 'aria-hidden': true }),
+      h('div', { className: 'tsw__ag-hero' },
+        h('strong', null, t('agSampleGreeting')),
+        h('div', { className: 'tsw__ag-composer' },
+          h('span', null, t('agSampleComposer')),
+          h('b', null, glyph('arrow', 12))),
+        h('div', { className: 'tsw__ag-chips' },
+          h('span', { style: { color: seeds.success } }, t('sampleStatus')),
+          h('span', { style: { color: seeds.warning } }, t('sampleWarn')),
+          h('span', { style: { color: seeds.error } }, t('roleError')),
+          h('code', null, 'themes/*.json')))));
+}
+
+export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], hostScheme, onCopyHex, wallpapers = true, t }) {
   const palette = previewPalette(value, mode, customThemes);
   const report = evaluateContrast(value, mode, customThemes);
   const modePreset = modePresetId(value, mode);
@@ -142,7 +193,9 @@ export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], h
     ? renderControlsScene(t)
     : scene === 'palette'
       ? renderPaletteScene(palette, report, t, onCopyHex)
-      : renderChatScene(t));
+      : scene === 'antigravity'
+        ? h(AntigravityScene, { value, mode, customThemes, wallpapers, t })
+        : renderChatScene(t));
 }
 
 export function ThemeCard({ item, t, selected, pairedDark, applied, favorite, onSelect, onFavorite, onDelete }) {
