@@ -79,13 +79,16 @@ test('the installer only touches its own files and honors recipes, selections, a
   assert.equal((await readdir(schemes)).length, 5);
 
   assert.equal((await run('install', '--only', 'festival,neon,neon', '--target', 'app')).code, 0);
-  assert.equal((await readdir(join(plugin, 'themes'))).length, 50, 'a group name selects all of its themes');
+  assert.deepEqual((await readdir(plugins)).sort(), ['theme-studio', 'theme-studio-festivals', 'theme-studio-festivals-2']);
+  const counts = await Promise.all((await readdir(plugins)).map(async name => (await readdir(join(plugins, name, 'themes'))).length));
+  assert.equal(counts.reduce((total, count) => total + count), 50, 'a group name selects all of its themes');
 
   const recipe = join(home, 'recipe.json');
   await writeFile(recipe, JSON.stringify(exportThemePayload({ ...DEFAULT_CHOICE, id: 'celadon', darkId: 'deep-space' })));
   assert.equal((await run('install', '--recipe', recipe, '--lang', 'zh')).code, 0);
   assert.deepEqual((await readdir(join(plugin, 'themes'))).sort(), ['theme-studio-celadon-light.json', 'theme-studio-deep-space-dark.json']);
   assert.deepEqual((await readdir(schemes)).sort(), ['mine.json', 'theme-studio-celadon-light.json', 'theme-studio-deep-space-dark.json']);
+  assert.deepEqual(await readdir(plugins), ['theme-studio'], 'plugins from the previous selection are gone');
   assert.equal(JSON.parse(await readFile(join(plugin, 'plugin.json'), 'utf8')).name, 'theme-studio');
   assert.equal(JSON.parse(await readFile(join(schemes, 'theme-studio-celadon-light.json'), 'utf8')).name, '雨过天青 Light');
   assert.deepEqual(await readdir(join(home, '.gemini/config')), ['plugins'], 'no staging folder is left behind');

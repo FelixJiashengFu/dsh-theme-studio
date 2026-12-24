@@ -6,7 +6,7 @@ import { DEFAULT_CHOICE, createCustomTheme, parseImportedTheme } from '../src/st
 import { previewPalette } from '../src/appearance.js';
 import {
   antigravityAppTheme, antigravityArchive, antigravityCliFiles, antigravityCliTheme, antigravityIdeTheme,
-  antigravityLabel, antigravityPluginFiles, antigravityVsixFiles,
+  MAX_PLUGIN_THEMES, antigravityLabel, antigravityPluginFiles, antigravityPlugins, antigravityVsixFiles,
 } from '../src/antigravity.js';
 import { WALLPAPER_SLOTS, motifFor, wallpaperSvg } from '../src/wallpaper.js';
 
@@ -123,9 +123,20 @@ test('exports follow tuning, split pairing, and custom themes, and never reuse a
   assert.ok(plain.every(({ path, content }) => !/-(home|chat)\.svg$/.test(path) && !content.includes('"wallpapers"')));
 });
 
-test('the library exports as one 112-theme bundle per target without duplicate files', () => {
+test('the App library is split so that no plugin exceeds the 32 themes Antigravity loads', () => {
+  const plugins = antigravityPlugins(PRESETS.map(({ id }) => ({ id })));
+  assert.deepEqual(plugins.map(({ name }) => name), ['theme-studio', 'theme-studio-2', 'theme-studio-festivals', 'theme-studio-festivals-2']);
+  const themes = plugins.map(({ files }) => files.filter(({ path }) => path.startsWith('themes/')).map(({ path }) => path));
+  assert.ok(themes.every(paths => paths.length <= MAX_PLUGIN_THEMES));
+  assert.equal(new Set(themes.flat()).size, 112);
+  for (const { name, files } of plugins) assert.equal(JSON.parse(files[0].content).name, name);
+  assert.equal(new Set(plugins.map(({ files }) => JSON.parse(files[0].content).displayName)).size, 4);
+  assert.throws(() => antigravityPluginFiles(PRESETS.map(({ id }) => ({ id }))), /a plugin can hold 32/);
+  assert.deepEqual(antigravityPlugins([{ id: 'christmas' }]).map(({ name }) => name), ['theme-studio-christmas']);
+});
+
+test('the CLI and IDE library exports hold all 112 themes without duplicate files', () => {
   const choices = PRESETS.map(({ id }) => ({ id }));
-  assert.equal(antigravityPluginFiles(choices).filter(({ path }) => path.startsWith('themes/')).length, 112);
   assert.equal(antigravityCliFiles(choices).length, 112);
   const names = antigravityCliFiles(choices).map(({ content }) => JSON.parse(content).name);
   assert.equal(new Set(names).size, 112, 'the CLI saves the active scheme by name, so names must be unique');

@@ -54,7 +54,7 @@ npm run antigravity                            # 生成安装包到 dist/antigra
 npm run antigravity -- uninstall
 ```
 
-每次 `install` 都会替换上一次的选择，包括你在 `theme-studio` 插件文件夹里的手动改动；其他插件和配色不受影响。加上 `--dry-run` 可先查看改动。
+App 每个插件最多加载 32 个主题，所以整个主题库会自动拆成 4 个插件。每次 `install` 都会替换上一次的选择，包括你在 `theme-studio*` 插件文件夹里的手动改动；其他插件和配色不受影响。加上 `--dry-run` 可先查看改动。
 
 **从 Antigravity 带回 DSH**：在「工坊与分享 > 导入 JSON」中粘贴 App 插件的 `themes/*.json` 或 CLI 配色。每份文件只有一种模式，先后导入同名的浅色和深色文件，会合成一款完整的自定义主题。
 
@@ -99,6 +99,6 @@ npm run antigravity                # packages in dist/antigravity, including the
 npm run antigravity -- --help
 ```
 
-Each `install` replaces the previous one, including manual edits inside the `theme-studio` plugin folder. Other plugins and schemes are left alone.
+The App loads at most 32 themes per plugin, so the full library is split into four. Each `install` replaces the previous one, including manual edits inside the `theme-studio*` plugin folders. Other plugins and schemes are left alone.
 
 To bring an Antigravity theme into DSH, paste its App or CLI JSON under **Mix & Share > Import JSON**. Import the light and dark files of one theme in turn to combine them.

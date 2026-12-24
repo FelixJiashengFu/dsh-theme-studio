@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { PRESETS } from '../src/presets.js';
 import { parseImportedTheme } from '../src/state.js';
-import { ANTIGRAVITY_TARGETS, antigravityArchive, antigravityCliFiles, antigravityPluginFiles } from '../src/antigravity.js';
+import { ANTIGRAVITY_TARGETS, antigravityArchive, antigravityCliFiles, antigravityPluginFiles, antigravityPlugins } from '../src/antigravity.js';
 
 const usage = `Usage: npm run antigravity -- [build | install | uninstall | list] [options]
 
-  build       Write the App plugin, CLI schemes, and IDE .vsix to dist/antigravity (default)
-  install     Copy the App plugin and CLI schemes into ~/.gemini
+  build       Write the App plugins, CLI schemes, and IDE .vsix to dist/antigravity (default)
+  install     Copy the App plugins and CLI schemes into ~/.gemini
   uninstall   Remove what install added
   list        Show preset IDs and groups
 
@@ -105,37 +105,44 @@ const listing = directory => readdir(directory).catch(error => {
   throw error;
 });
 
-// Installs always use one fixed plugin folder, so a new selection replaces the last one.
-const pluginDirectory = () => join(homedir(), '.gemini/config/plugins/theme-studio');
+// Installs use a fixed set of plugin folders, so a new selection replaces the last one.
+const pluginsDirectory = () => join(homedir(), '.gemini/config/plugins');
+const isOurPluginName = name => /^theme-studio(-festivals)?(-\d+)?$/.test(name);
 const cliDirectory = () => join(homedir(), '.gemini/antigravity-cli/themes');
 const isOurScheme = name => /^theme-studio-[a-z0-9-]+-(light|dark)\.json$/.test(name);
 
-async function assertOwnedPlugin(directory) {
-  const entries = await listing(directory);
-  if (entries?.length && !entries.includes(OWNER_FILE)) {
-    fail(`${directory} exists but was not created by this script. Move it away first; nothing was changed.`);
+async function installedPlugins() {
+  const names = (await listing(pluginsDirectory()) ?? []).filter(isOurPluginName);
+  for (const name of names) {
+    const directory = join(pluginsDirectory(), name);
+    const entries = await listing(directory);
+    if (entries.length && !entries.includes(OWNER_FILE)) {
+      fail(`${directory} exists but was not created by this script. Move it away first; nothing was changed.`);
+    }
   }
-  return entries !== null;
+  return names;
 }
 
 async function install({ targets, choices, theme, dryRun }) {
   if (targets.includes('app')) {
-    const directory = pluginDirectory();
-    const exists = await assertOwnedPlugin(directory);
-    const files = antigravityPluginFiles(choices, theme).map(file => {
-      if (file.path !== 'plugin.json') return file;
-      return { ...file, content: `${JSON.stringify({ ...JSON.parse(file.content), name: 'theme-studio' }, null, 2)}\n` };
-    });
+    const previous = await installedPlugins();
+    const plugins = choices.length > 1
+      ? antigravityPlugins(choices, theme)
+      : [{ name: 'theme-studio', files: antigravityPluginFiles(choices, { ...theme, name: 'theme-studio' }) }];
     if (!dryRun) {
       // Stage beside the plugins folder: the App watches that folder and must never load half a plugin.
       const staging = join(homedir(), '.gemini/config', `.theme-studio-${process.pid}`);
       await rm(staging, { recursive: true, force: true });
-      await writeAll(staging, [...files, { path: OWNER_FILE, content: 'Created by dsh-theme-studio. Safe to delete with this folder.\n' }]);
-      await mkdir(dirname(directory), { recursive: true });
-      if (exists) await rm(directory, { recursive: true });
-      await rename(staging, directory);
+      for (const { name, files } of plugins) {
+        await writeAll(join(staging, name), [...files, { path: OWNER_FILE, content: 'Created by dsh-theme-studio. Safe to delete with this folder.\n' }]);
+      }
+      await mkdir(pluginsDirectory(), { recursive: true });
+      for (const name of previous) await rm(join(pluginsDirectory(), name), { recursive: true });
+      for (const { name } of plugins) await rename(join(staging, name), join(pluginsDirectory(), name));
+      await rm(staging, { recursive: true });
     }
-    console.log(`${dryRun ? 'Would install' : 'Installed'} the App plugin (${files.filter(file => file.path.startsWith('themes/')).length} themes): ${directory}`);
+    const count = plugins.flatMap(({ files }) => files).filter(file => file.path.startsWith('themes/')).length;
+    console.log(`${dryRun ? 'Would install' : 'Installed'} ${count} App themes in ${plugins.length} plugin${plugins.length > 1 ? 's' : ''} (${plugins.map(({ name }) => name).join(', ')}): ${pluginsDirectory()}`);
     console.log('  Next: Antigravity App 2.42+ > Settings > Appearance > Preset');
   }
   if (targets.includes('cli')) {
@@ -154,10 +161,9 @@ async function install({ targets, choices, theme, dryRun }) {
 
 async function uninstall({ targets, dryRun }) {
   if (targets.includes('app')) {
-    const directory = pluginDirectory();
-    const exists = await assertOwnedPlugin(directory);
-    if (exists && !dryRun) await rm(directory, { recursive: true });
-    console.log(exists ? `${dryRun ? 'Would remove' : 'Removed'} ${directory}` : 'The App plugin is not installed.');
+    const names = await installedPlugins();
+    if (!dryRun) for (const name of names) await rm(join(pluginsDirectory(), name), { recursive: true });
+    console.log(names.length ? `${dryRun ? 'Would remove' : 'Removed'} App plugins: ${names.join(', ')}` : 'No App plugins are installed.');
   }
   if (targets.includes('cli')) {
     const directory = cliDirectory();

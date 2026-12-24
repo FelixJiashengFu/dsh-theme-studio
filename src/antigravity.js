@@ -13,6 +13,9 @@ export const ANTIGRAVITY_TARGETS = ['app', 'cli', 'ide'];
 export const ANTIGRAVITY_PLUGIN_DIR = '~/.gemini/config/plugins/';
 export const ANTIGRAVITY_CLI_DIR = '~/.gemini/antigravity-cli/themes/';
 const PLUGIN_SCHEMA = 'https://antigravity.google/schemas/v1/plugin.json';
+// The App loads only the first 32 themes of a plugin, sorted by ID, and drops the rest.
+// `agy plugin validate` 1.6.4 reports this; the documentation does not mention it.
+export const MAX_PLUGIN_THEMES = 32;
 
 // Names already taken by built-in App presets or CLI schemes. Reusing one would
 // make two identical entries in the picker, or shadow the built-in scheme.
@@ -407,10 +410,12 @@ function bundleTitle(choices, customThemes, language) {
 }
 
 /** Files of one App theme plugin, with paths relative to the plugin root. */
-export function antigravityPluginFiles(choices, { customThemes = [], version = '1.0.0', wallpapers = true, language = 'en' } = {}) {
+export function antigravityPluginFiles(choices, {
+  customThemes = [], version = '1.0.0', wallpapers = true, language = 'en',
+  name = bundleName(choices, customThemes), title = bundleTitle(choices, customThemes, language),
+} = {}) {
   const variants = uniqueVariants(choices, customThemes);
-  const name = bundleName(choices, customThemes);
-  const title = bundleTitle(choices, customThemes, language);
+  if (variants.length > MAX_PLUGIN_THEMES) throw new Error(`${name} has ${variants.length} themes; a plugin can hold ${MAX_PLUGIN_THEMES}.`);
   const files = [
     { path: 'plugin.json', content: json({
       $schema: PLUGIN_SCHEMA,
@@ -433,6 +438,22 @@ export function antigravityPluginFiles(choices, { customThemes = [], version = '
     }
   }
   return files;
+}
+
+/** Splits a selection into as many plugins as the theme limit needs, with festivals kept together. */
+export function antigravityPlugins(choices, options = {}) {
+  const { customThemes = [], language = 'en' } = options;
+  if (choices.length === 1) return [{ name: bundleName(choices, customThemes), files: antigravityPluginFiles(choices, options) }];
+  const isFestival = choice => presetFor(choice.id, customThemes).group === 'festival';
+  const size = MAX_PLUGIN_THEMES / MODES.length;
+  return [
+    ['theme-studio', 'Theme Studio', choices.filter(choice => !isFestival(choice))],
+    ['theme-studio-festivals', language === 'zh' ? 'Theme Studio 节日专题' : 'Theme Studio Festivals', choices.filter(isFestival)],
+  ].flatMap(([base, label, members]) => Array.from({ length: Math.ceil(members.length / size) }, (_, index) => {
+    const name = index ? `${base}-${index + 1}` : base;
+    const title = index ? `${label} ${index + 1}` : label;
+    return { name, files: antigravityPluginFiles(members.slice(index * size, (index + 1) * size), { ...options, name, title }) };
+  }));
 }
 
 export function antigravityCliFiles(choices, { customThemes = [], language = 'en' } = {}) {
@@ -479,7 +500,7 @@ export function antigravityVsixFiles(choices, { customThemes = [], version = '1.
 export function antigravityArchive(target, choices, options = {}) {
   const name = bundleName(choices, options.customThemes ?? []);
   if (target === 'app') {
-    const files = antigravityPluginFiles(choices, options).map(file => ({ ...file, path: `${name}/${file.path}` }));
+    const files = antigravityPlugins(choices, options).flatMap(plugin => plugin.files.map(file => ({ ...file, path: `${plugin.name}/${file.path}` })));
     return { filename: `${name}-antigravity-app.zip`, bytes: createZip(files) };
   }
   if (target === 'cli') return { filename: `${name}-antigravity-cli.zip`, bytes: createZip(antigravityCliFiles(choices, options)) };
