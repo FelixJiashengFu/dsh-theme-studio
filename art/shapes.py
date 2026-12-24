@@ -644,6 +644,8 @@ def branches(
         P.append(P[-1] + d * length / segs)
     S = smooth(P, 3, False)
     tube(S, mat, 1, taper=np.linspace(radius, radius * 0.62, len(S)), res=2)
+    if radius > 0.02:
+        obj('joint', ball(mat, 3), tuple(P[-1]), scale=radius * 0.635)
     if depth == 0:
         tips.append((P[-1], d))
         return tips
@@ -832,8 +834,43 @@ def erode(H, cell, drops=90000, steps=44, seed=1, inertia=0.06, capacity=5.0, di
     return H
 
 
-def massif(name, x0, x1, y0, y1, nx, ny, height, mat, cell_drops=90000, seed=1):
-    xs, ys = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y0, y1, ny))
-    H = erode(height(xs, ys), (x1 - x0) / nx, cell_drops, seed=seed)
-    V = np.stack([xs, ys, H], -1).reshape(-1, 3)
-    return obj(name, mesh(name, V, quads(ny, nx), mat))
+def multifractal(x, y, seed, octaves=8, lac=2.03, gain=2.0, H=0.95):
+    """Musgrave's ridged multifractal: crisp crests and smooth valleys, with detail only where the ground already rises."""
+    out, w, amp = 0, 1.0, 1.0
+    for o in range(octaves):
+        n = 1 - np.abs(2 * vnoise(x * lac**o + 17.3 * o, y * lac**o - 9.1 * o, seed + o) - 1)
+        n = n * n * w
+        w = np.clip(n * gain, 0, 1)
+        out = out + n * amp
+        amp *= lac**-H
+    return out / 1.9
+
+
+def talus(H, cell, slope, n=60):
+    """Slides loose rock down wherever the ground is steeper than `slope`."""
+    H = H.copy()
+    for _ in range(n):
+        d = np.diff(H, axis=0)
+        m = np.sign(d) * np.maximum(np.abs(d) - slope * cell, 0) * 0.25
+        H[:-1] += m
+        H[1:] -= m
+        d = np.diff(H, axis=1)
+        m = np.sign(d) * np.maximum(np.abs(d) - slope * cell, 0) * 0.25
+        H[:, :-1] += m
+        H[:, 1:] -= m
+    return H
+
+
+def massif(name, y, half, base, amp, peaks, seed, mat, floor=0.42, freq=0.040, depth=30, nx=1000, steep=1.25):
+    """An alpine range along x: summits at `peaks` (x, width, height), carved by rain and settled by rockfall."""
+    ny = int(nx * depth / half)
+    xs, ys = np.meshgrid(np.linspace(-half, half, nx), np.linspace(y - depth, y + depth, ny))
+    cell = 2 * half / nx
+    wx = xs + 9 * (fbm(xs * 0.04, ys * 0.04, seed + 31, 4) - 0.5)
+    wy = ys + 9 * (fbm(xs * 0.04 + 40, ys * 0.04, seed + 37, 4) - 0.5)
+    crown = floor + sum(a * np.exp(-(((xs - c) / w) ** 2)) for c, w, a in peaks)
+    H = base + amp * np.clip(1 - np.abs(ys - y) / depth, 0, 1) * crown * (
+        0.42 + 0.72 * multifractal(wx * freq, wy * freq, seed)
+    )
+    H = talus(erode(H, cell, 60000, 40, seed, capacity=2.2, dissolve=0.25), cell, steep)
+    return obj(name, mesh(name, np.stack([xs, ys, H], -1).reshape(-1, 3), quads(ny, nx), mat))

@@ -128,7 +128,7 @@ for q in (-1, 1):
     for cx, cz, r, st, fl, tn in [
         (1.92, 0.72, 0.20, 2.2, -1, 1.5),
         (1.58, 0.60, 0.13, 0.6, 1, 1.4),
-        (1.72, -0.16, 0.15, 1.2, -1, 1.4),
+        (1.66, -0.24, 0.105, 1.2, -1, 1.4),
         (1.22, -0.42, 0.17, 1.8, 1, 1.5),
         (0.78, -0.42, 0.13, 2.6, -1, 1.4),
         (0.42, 0.36, 0.11, 0.4, 1, 1.3),
@@ -158,7 +158,7 @@ def feather(name, mats, L, wid, seed, eye_=True):
     r = np.random.default_rng(seed)
     b = Build()
     spine = lambda t: np.array([0.10 * L * t**2 * np.sin(seed), -0.16 * L * t**2.4, L * t])
-    n = 190
+    n = 270
     for i in range(n):
         t = 0.10 + 0.90 * (i / n)
         p = spine(t)
@@ -166,16 +166,16 @@ def feather(name, mats, L, wid, seed, eye_=True):
         for sg in (-1, 1):
             l = w * r.uniform(0.88, 1.10)
             a = 0.62 + 0.55 * t + r.normal(0, 0.07)
-            k = np.linspace(0, 1, 6)
+            k = np.linspace(0, 1, 12)
             droop = -0.34 * l * k**2
             X = sg * l * k * np.sin(a) * (1 - 0.12 * k)
             Z = l * k * np.cos(a) * (1 - 0.30 * k**2) + droop * 0.4
-            Y = -0.18 * l * k**2 + r.normal(0, 0.010, 6).cumsum()
-            hw = 0.0062 * L * (1 - k * 0.75)
+            Y = -0.18 * l * k**2 + r.normal(0, 0.007, 12).cumsum()
+            hw = 0.0047 * L * (1 - k * 0.75)
             C = np.stack([X, Y, Z], -1) + p
             up = np.array([-np.cos(a) * sg * 0.2, 0, 1.0])
             Vv = np.concatenate([C + up * hw[:, None], C - up * hw[:, None]])
-            F = [(j, j + 1, 7 + j, 6 + j) for j in range(5)]
+            F = [(j, j + 1, 13 + j, 12 + j) for j in range(11)]
             d = np.hypot(X / wid, (p[2] + Z - L * 0.80) / (wid * 1.15))
             mi = 0
             for j, fc in enumerate(F):
@@ -184,7 +184,7 @@ def feather(name, mats, L, wid, seed, eye_=True):
                     b.add(Vv, [fc], 3 if q < 0.26 else (2 if q < 0.46 else (1 if q < 0.66 else 0)))
                     if j == 0
                     else (
-                        b.F.append(tuple(x + b.n - 12 for x in fc)),
+                        b.F.append(tuple(x + b.n - 24 for x in fc)),
                         b.M.append(3 if q < 0.26 else (2 if q < 0.46 else (1 if q < 0.66 else 0))),
                     )
                 )
@@ -216,6 +216,9 @@ QUILL = one(lambda m: m.bsdf((0.92, 0.78, 0.56), 0.4), 'quill')
 SETS = [[TEAL, EMER, AMB, SAPH, QUILL], [MAG, AMB, VIO, SAPH, QUILL], [VIO, TEAL, AMB, SAPH, QUILL]]
 FE = [[feather('fe', SETS[k], 3.3, 0.54, k * 4 + j) for j in range(2)] for k in range(3)]
 PL = [feather('pl', [IVO] * 4 + [QUILL], 2.1, 0.44, 31 + j, False) for j in range(2)]
+brow = lambda x: np.interp(
+    abs(x), half[:, 0][:51], half[:, 1][:51]
+)  # the upper edge of the mask, which hides every quill
 N = 15
 for i in range(N):
     t = (i - (N - 1) / 2) / ((N - 1) / 2)
@@ -224,20 +227,14 @@ for i in range(N):
     obj(
         'fe',
         FE[k][i % 2],
-        (1.25 * np.sin(a) * 1.25, 0.22 + 0.05 * (i % 2), 0.30 + 0.62 * np.cos(a)),
+        (1.98 * t, 0.22 + 0.05 * (i % 2), brow(1.98 * t) - 0.34),
         (0.02, a, 0),
-        (1.14 - 0.17 * abs(t)) * (1.0 if i % 2 == 0 else 0.90),
+        (1.32 - 0.33 * abs(t)) * (1.0 if i % 2 == 0 else 0.91),
     )
 for i in range(12):
     t = (i - 5.5) / 5.5
     a = t * 1.38
-    obj(
-        'pl',
-        PL[i % 2],
-        (1.40 * np.sin(a) * 1.15, 0.06 - 0.05 * (i % 2), -0.02 + 0.46 * np.cos(a)),
-        (0, a, 0),
-        (0.86 - 0.10 * abs(t)),
-    )
+    obj('pl', PL[i % 2], (2.02 * t, 0.06 - 0.05 * (i % 2), brow(2.02 * t) - 0.30), (0, a, 0), (0.90 - 0.12 * abs(t)))
 
 
 # --- satin ribbons and gold confetti

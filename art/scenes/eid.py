@@ -41,11 +41,13 @@ backdrop(sky, cam, 120)
 def dune(x, y):
     w = x * 0.16 + 0.9 * np.sin(y * 0.09 + 1.3) + y * 0.035
     s = w - np.floor(w)
-    crest = np.where(s < 0.68, (s / 0.68) ** 1.5, ((1 - s) / 0.32) ** 1.1)
+    up, dn = (np.clip(s, 0, 1) / 0.68) ** 1.5, (np.clip(1 - s, 0, 1) / 0.32) ** 1.1
+    h = np.clip(0.5 + 0.5 * (dn - up) / 0.16, 0, 1)
+    crest = dn * (1 - h) + up * h - 0.16 * h * (1 - h)
     return (
         -0.55
         + 1.15 * crest * (0.55 + 0.6 * vnoise(x * 0.06, y * 0.06, 4))
-        + 0.06 * np.sin((x * 0.8 + y * 2.4) * 2.6 + 3 * fbm(x * 0.3, y * 0.3, 3, 3)) * 0.22
+        + 0.013 * np.sin((x * 0.8 + y * 2.4) * 2.6 + 3 * fbm(x * 0.3, y * 0.3, 3, 3)) * np.clip(1.15 - crest, 0, 1)
         + np.clip((y - 6) / 40, 0, 1) * 1.0
         - np.clip(1 - np.abs(x) / 9, 0, 1) * 0.35
     )
@@ -63,12 +65,31 @@ b = m.bsdf(
 )
 m.put(b.inputs['Normal'], m.bump(m.noise(60, 4), 0.25, 0.01))
 SAND = m.done(m.fog(b, AIR, 0.020, 12))
-grid('dunes', -40, 40, -14, 60, 560, 520, dune, SAND)
+grid('dunes', -40, 40, -14, 60, 1300 if W > 1200 else 560, 1200 if W > 1200 else 520, dune, SAND)
 # --- the mosque, far off
 m = Mat('stone')
 STONE = m.done(m.fog(m.bsdf((0.92, 0.80, 0.70) if DAY else (0.34, 0.44, 0.46), 0.8), AIR, 0.020, 12))
 GOLD = gilt()
-WIN = one(lambda m: m.emit((1.0, 0.56, 0.20), 1.0 if DAY else 4.0), 'win')
+WIN = None
+
+
+def lattice():
+    """Pierced screens in the arches: a diamond lattice against a warm hall."""
+    m = Mat('win')
+    p = m.n('SeparateXYZ', Vector=m.n('NewGeometry').outputs['Position'])
+    x, z = p.outputs['X'], p.outputs['Z']
+    bars = [
+        m.math('ABSOLUTE', m.math('SINE', m.math('MULTIPLY', m.math(op, x, z), 17.0))) for op in ('ADD', 'SUBTRACT')
+    ]
+    line = m.math('MULTIPLY', m.math('SUBTRACT', m.math('MAXIMUM', *bars), 0.90), 14.0, clamp=True)
+    up = m.math('MULTIPLY', m.math('SUBTRACT', z, 0.1), 0.55, clamp=True)
+    hall = (
+        m.mixc(up, (0.66, 0.36, 0.15), (0.24, 0.125, 0.065)) if DAY else m.mixc(up, (4.6, 2.5, 0.85), (2.6, 1.15, 0.30))
+    )
+    return m.done(m.emit(m.mixc(line, hall, (0.88, 0.66, 0.44) if DAY else (0.40, 0.16, 0.045)), 1.0))
+
+
+WIN = lattice()
 
 
 def dome(x, y, z, r, k=1.0):
@@ -111,6 +132,7 @@ def arch(x, y, z, w, h):
         [[[x + w, z]], np.stack([x + w * np.cos(t), z + h * 0.55 + h * 0.45 * np.sin(t) ** 0.8], -1), [[x - w, z]]]
     )
     sheet('arch', [L], WIN, y, 0.01, 0)
+    wire(L, GOLD, y - 0.02, 0.014 if w > 0.12 else 0.008)
 
 
 def minaret(x, y, h, r=0.32):

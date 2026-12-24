@@ -15,6 +15,7 @@ def reset(engine_samples, w, h):
     s.cycles.adaptive_threshold = 0.015
     s.cycles.use_denoising = True
     s.cycles.denoiser = 'OPENIMAGEDENOISE'
+    s.cycles.transparent_max_bounces = 32
     s.cycles.max_bounces = 7
     s.cycles.diffuse_bounces = 3
     s.cycles.glossy_bounces = 4
@@ -34,6 +35,11 @@ def reset(engine_samples, w, h):
 def render(path):
     s = bpy.context.scene
     s.render.filepath = path
+    if os.environ.get('CROP'):  # x0,x1,y0,y1 as fractions, y up: renders just that part, at full detail
+        s.render.use_border = s.render.use_crop_to_border = True
+        s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = map(
+            float, os.environ['CROP'].split(',')
+        )
     bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(path)
     w, h = img.size

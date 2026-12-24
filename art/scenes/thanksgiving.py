@@ -127,7 +127,11 @@ FT = [
     )
     for c in CO
 ]
-FB = (lambda m: m.done(m.fog(m.bsdf((0.10, 0.05, 0.035), 0.9), AIR, 0.030, 14)))(Mat('fb'))
+FB = (
+    lambda m: m.done(
+        m.fog(m.bsdf((0.13, 0.060, 0.040) if DAY else (0.030, 0.012, 0.010), 0.9), AIR, 0.0125 if DAY else 0.014, 16)
+    )
+)(Mat('fb'))
 S1, SF1 = ico_data(1)
 tuft = []
 for k in range(5):
@@ -147,7 +151,12 @@ for k in range(5):
 for x, y in scatter_flat(rng, 90, (-46, 46, 17, 52), 3.3):
     h = rng.uniform(2.4, 4.2)
     z = gz(x, y)
-    tube([(x, y, z - 0.2), (x, y, z + h * 0.8)], FB, 0.14)
+    tube(
+        [(x, y, z - 0.3), (x + 0.05 * np.sin(x), y, z + h * 0.35), (x + 0.10 * np.sin(x * 2), y, z + h * 0.8)],
+        FB,
+        0.13,
+        taper=[1.5, 0.95, 0.55],
+    )
     obj('tf', tuft[rng.integers(5)], (x, y, z + h * 0.95), (0, 0, rng.uniform(0, 6)), (h * 0.52, h * 0.52, h * 0.60))
 # --- a long table beneath the branches
 WOOD = (

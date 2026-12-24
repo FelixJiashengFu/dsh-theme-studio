@@ -64,7 +64,7 @@ hz = gz(hx, hy) - 0.2
 
 
 def part(x, w, d, h, roofh, y=0):
-    obj('b', box_mesh(w, d, 0, h, DARK), (hx + x, hy + y, hz))
+    obj('b', box_mesh(w, d, -1.4, h, DARK), (hx + x, hy + y, hz))
     obj(
         'r',
         mesh(
@@ -99,7 +99,7 @@ part(-1.75, 0.55, 0.8, 2.45, 1.75, -0.1)
 part(1.72, 0.72, 0.9, 1.45, 0.95)
 part(0.42, 0.40, 0.4, 3.05, 1.45, -0.75)
 part(2.75, 0.36, 0.36, 2.2, 1.35, -0.3)
-[obj('ch', box_mesh(0.10, 0.10, 0, 1.0, DARK), (hx + q, hy, hz + 2.5)) for q in (-0.7, 1.1)]
+[obj('ch', box_mesh(0.11, 0.11, 0, 1.75, DARK), (hx + q, hy + 0.1, hz + 1.55)) for q in (-0.7, 1.1)]
 for a in [
     (-1.75, 1.72, 0.13, 0.42, -0.90),
     (-1.75, 0.80, 0.13, 0.42, -0.90),

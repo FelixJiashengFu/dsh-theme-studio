@@ -22,7 +22,14 @@ tex_ = (0.86 + 0.28 * fbm(u * 26, v * 15, 3, 6))[..., None]
 sky = sky * (1 - q) + q * (np.array([1.0, 0.42, 0.10]) * 1.05 if DAY else np.array([0.80, 0.205, 0.030]) * 0.82) * tex_
 sky *= (0.92 + 0.16 * fbm(u * 40, v * 22, 8, 5))[..., None]
 backdrop(sky, cam, 24)
-BK = one(lambda m: m.bsdf((0.17, 0.070, 0.030) if DAY else (0.020, 0.009, 0.006), 0.9), 'bk')
+BK = one(
+    lambda m: (
+        m.emit(m.mixc(m.noise(0.8, 5), (0.150, 0.062, 0.026), (0.215, 0.092, 0.040)))
+        if DAY
+        else m.bsdf((0.020, 0.009, 0.006), 0.9)
+    ),
+    'bk',
+)
 r = np.random.default_rng(4)
 L_ = []
 

@@ -292,15 +292,20 @@ for _ in range(22):
     obj('rf', RF, (rng.uniform(-5, 5), rng.uniform(-2, 2), rng.uniform(0.6, 4)), tuple(rng.uniform(0, 6, 3)), 0.22)
 # --- a crown of droplets thrown up from the bowl
 DR = ball(
-    one(
-        lambda m: m.mix(
-            0.35,
-            m.n('BsdfGlass', Color=(1, 1, 1), Roughness=0.0, IOR=1.33),
-            m.bsdf((0.86, 0.97, 1.0), 0.02, Specular_IOR_Level=1.0),
-        ),
-        'drop',
-    ),
-    3,
+    (
+        lambda m: (
+            lambda lw: m.done(
+                m.mix(
+                    m.math(
+                        'ADD', 0.07, m.math('MULTIPLY', m.math('POWER', lw.outputs['Facing'], 2.0), 0.85), clamp=True
+                    ),
+                    m.n('BsdfTransparent', Color=(0.93, 0.98, 1.0)),
+                    m.n('BsdfAnisotropic', Color=(1, 1, 1), Roughness=0.015),
+                )
+            )
+        )(m.t.nodes.new('ShaderNodeLayerWeight'))
+    )(Mat('drop')),
+    4,
 )
 for i in range(150):
     a = rng.uniform(0, TAU)

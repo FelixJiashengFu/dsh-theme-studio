@@ -116,12 +116,45 @@ karst(
     12,
 )
 karst('k4', 140, [(-60, 40, 12), (-38, 50, 11), (-15, 36, 10), (4, 19, 9), (33, 43, 11), (58, 52, 13)], 19)
-for y, z1, a_, sd in [(66, 13, 0.85, 2), (36, 7.5, 0.80, 6), (17.5, 3.8, 0.60, 9), (9, 1.9, 0.34, 13)]:
+for y, z1, a_, sd in [
+    (66, 13, 0.85, 2),
+    (36, 7.5, 0.80, 6),
+    (17.5, 3.8, 0.60, 9),
+    (13, 1.5, 0.72, 21),
+    (9, 1.9, 0.34, 13),
+]:
     mist(y, -80, 80, -0.2, z1, AIR, a_, 0.10 if y > 30 else 0.20, sd)
 # --- one long boat, lacquer and gilt
 RED = one(lambda m: m.bsdf((0.62, 0.018, 0.012), 0.18, Coat_Weight=0.9, Coat_Roughness=0.05), 'lac')
 GOLD = gilt('gold', 0.20)
-JADE = one(lambda m: m.bsdf((0.010, 0.26, 0.14), 0.20, Coat_Weight=0.8, Coat_Roughness=0.06), 'jade')
+JADE = (
+    lambda m: (
+        lambda v: (
+            lambda b: (
+                m.put(b.inputs['Normal'], m.bump(m.math('MULTIPLY', v.outputs['Distance'], 1.6), 0.55, 0.035)),
+                m.done(b),
+            )[1]
+        )(
+            m.bsdf(
+                m.mixc(
+                    m.math('MULTIPLY', v.outputs['Distance'], 1.9, clamp=True),
+                    (0.020, 0.36, 0.19),
+                    (0.004, 0.13, 0.075),
+                ),
+                0.24,
+                Coat_Weight=0.7,
+                Coat_Roughness=0.08,
+            )
+        )
+    )(
+        (
+            setattr((n := m.t.nodes.new('ShaderNodeTexVoronoi')).inputs['Scale'], 'default_value', 13.0),
+            m.t.links.new(m.t.nodes.new('ShaderNodeTexCoord').outputs['Object'], n.inputs['Vector']),
+            n,
+        )[2]
+    )
+)(Mat('jade'))
+BLADE = one(lambda m: m.bsdf((0.55, 0.020, 0.014), 0.6), 'blade')
 DARK = one(lambda m: m.bsdf((0.05, 0.020, 0.012), 0.6), 'dk')
 IV = one(lambda m: m.bsdf((0.96, 0.90, 0.78), 0.4), 'iv')
 BLK = one(lambda m: m.bsdf((0.01, 0.01, 0.01), 0.1), 'blk')
@@ -182,7 +215,7 @@ for sg in (-1, 1):
 # head and tail
 NK = lambda q: np.interp(q, [0, 0.30, 1], [0.09, 0.25, 0.185])
 P = smooth(
-    [(-3.45, 0, 0.56), (-3.98, 0, 0.72), (-4.38, 0, 0.98), (-4.62, 0, 1.38), (-4.55, 0, 1.78), (-4.78, 0, 2.08)],
+    [(-3.45, 0, 0.56), (-3.98, 0, 0.72), (-4.38, 0, 0.98), (-4.60, 0, 1.36), (-4.63, 0, 1.74), (-4.74, 0, 2.08)],
     12,
     False,
 )
@@ -386,7 +419,7 @@ def man(x, y, c, lean=0.18, oar=True, sg=1):
             b_ - d * 0.30 - n_ * 0.070,
             b_ - d * 0.36 - n_ * 0.045,
         ]
-        q = add(obj('bl', mesh('bl', Q, [tuple(range(7))], RED, False)))
+        q = add(obj('bl', mesh('bl', Q, [tuple(range(7))], BLADE, False)))
         q.modifiers.new('s', 'SOLIDIFY').thickness = 0.012
 
 

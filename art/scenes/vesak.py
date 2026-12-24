@@ -62,7 +62,7 @@ def lotus_mat(name, tip, base):
     l = m.t.nodes.new('ShaderNodeVectorMath')
     l.operation = 'LENGTH'
     m.t.links.new(p, l.inputs[0])
-    f = m.math('POWER', m.math('MULTIPLY', l.outputs['Value'], 0.86, clamp=True), 1.5)
+    f = m.math('POWER', m.math('MULTIPLY', l.outputs['Value'], 0.84, clamp=True), 2.5)
     w = m.t.nodes.new('ShaderNodeTexNoise')
     w.inputs['Scale'].default_value = 5
     c = m.mixc(m.math('ADD', f, m.math('MULTIPLY', m.math('SUBTRACT', w.outputs[0], 0.5), 0.25), clamp=True), base, tip)
@@ -75,20 +75,30 @@ def lotus_mat(name, tip, base):
     )
 
 
-PINK, WHITE = lotus_mat('pink', (0.92, 0.13, 0.30), (1.0, 0.78, 0.74)), lotus_mat(
-    'white', (1.0, 0.72, 0.74), (1.0, 0.94, 0.84)
+PINK, WHITE = lotus_mat('pink', (0.93, 0.13, 0.34), (1.0, 0.88, 0.84)), lotus_mat(
+    'white', (1.0, 0.56, 0.66), (1.0, 0.96, 0.90)
 )
 GOLD = one(lambda m: m.bsdf((1.0, 0.62, 0.12), 0.5, Emission_Color=(1.0, 0.5, 0.1), Emission_Strength=0.35), 'pollen')
 POD = one(lambda m: m.bsdf((0.62, 0.66, 0.16), 0.5), 'pod')
 
 
 def lotus_petal(L, w, cup, spoon):
-    t, a = np.meshgrid(np.linspace(0, 1, 20), np.linspace(-1, 1, 13), indexing='ij')
-    wd = w * (t**0.70 * (1 - t) ** 0.40) / 0.475 + 0.05 * (1 - t)
+    """Long and boat-shaped, creased along the middle, with raised veins that catch the light."""
+    t, a = np.meshgrid(np.linspace(0, 1, 30), np.linspace(-1, 1, 49), indexing='ij')
+    wd = w * (t**0.62 * (1 - t) ** 0.56) / 0.4425 + 0.045 * (1 - t)
     x = a * wd
-    y = L * t * (1 - 0.03 * a * a) + 0.055 * L * np.clip(1 - np.abs(a) * 1.05, 0, 1) ** 1.15 * t**6
-    z = cup * L * t**2.1 + spoon * (x / w) ** 2 * w * (0.35 + 0.65 * t)
-    return np.stack([x, y, z], -1).reshape(-1, 3), quads(20, 13)
+    y = L * t * (1 - 0.035 * a * a)
+    z = (
+        cup * L * t**2.1
+        + spoon * a * a * wd * (0.45 + 0.55 * t)
+        + L
+        * (
+            0.0045 * np.cos(a * 27) * np.sin(np.pi * t) ** 0.5 * (1 - a**4)
+            - 0.016 * np.exp(-((a / 0.07) ** 2)) * np.sin(np.pi * t)
+        )
+        + 0.10 * L * np.clip(t - 0.70, 0, 1) ** 1.4
+    )
+    return np.stack([x, y, z], -1).reshape(-1, 3), quads(30, 49)
 
 
 def lotus(seed, k):
@@ -96,11 +106,11 @@ def lotus(seed, k):
     b = Build()
     off = 0
     for n, L, w, op, cup, spoon in [
-        (9, 1.12, 0.40, 1.44, 0.30, 0.34),
-        (9, 1.12, 0.43, 1.16, 0.30, 0.40),
-        (8, 1.06, 0.43, 0.88, 0.26, 0.46),
-        (8, 0.98, 0.40, 0.62, 0.22, 0.50),
-        (6, 0.84, 0.34, 0.38, 0.16, 0.50),
+        (12, 1.16, 0.29, 1.46, 0.34, 0.42),
+        (12, 1.16, 0.31, 1.20, 0.34, 0.46),
+        (11, 1.10, 0.31, 0.94, 0.30, 0.50),
+        (10, 1.02, 0.30, 0.68, 0.24, 0.52),
+        (8, 0.88, 0.26, 0.44, 0.18, 0.52),
     ]:
         V, F = lotus_petal(L, w, cup, spoon)
         for i in range(n):

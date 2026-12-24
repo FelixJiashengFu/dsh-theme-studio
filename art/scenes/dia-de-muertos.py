@@ -151,7 +151,7 @@ cuts = [
     ((0.045, -0.80, -0.13), (0.045, 0.16, 0.085), (0, -0.25, 0)),
 ]
 sk = link(bpy.data.objects.new('sk', None))
-sk.location = (0, 0.55, 2.30)
+sk.location = (0, 0.55, 2.215)
 sk.scale = (0.82,) * 3
 o = obj('skull', sdf_mesh('skull', parts, SUGAR, (-0.75, -0.9, -0.75), (0.75, 0.85, 1.0), 130, 0.10, cuts))
 o.parent = sk
@@ -202,9 +202,13 @@ for i in range(9):
 P = [on(x, -0.39, 0.004) for x in np.linspace(-0.25, 0.25, 15)]
 P = [p for p in P if p is not None]
 setattr(tube(P, BLACK, 0.0065), 'parent', sk)
-for i in range(9):
-    a = np.pi * (i + 0.5) / 9
-    bloom_at((0.56 * np.cos(a), 0.42, 2.72 + 0.46 * np.sin(a)), (np.cos(a) * 0.7, -0.75, np.sin(a)), 0.30)
+for sx in (-1, 1):
+    p = on(sx * 0.052, -0.13, -0.004)
+    q = obj('nose', ball(BLACK, 3), tuple(p), (0, sx * 0.30, 0), (0.040, 0.030, 0.082))
+    q.parent = sk
+for i in range(11):
+    a = np.pi * (i + 0.5) / 11
+    bloom_at((0.455 * np.cos(a), 0.30, 2.615 + 0.37 * np.sin(a)), (np.cos(a) * 0.7, -0.85, np.sin(a) * 0.9), 0.25)
 # --- candles, first on the altar, then along the path
 WX = [wax('w1', (0.96, 0.90, 0.80)), wax('w2', (0.86, 0.10, 0.24)), wax('w3', (0.06, 0.46, 0.46))]
 for x, y, z, h, k in [

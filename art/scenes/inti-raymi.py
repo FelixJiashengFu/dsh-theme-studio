@@ -27,7 +27,7 @@ AIR = (1.0, 0.78, 0.50) if DAY else (0.50, 0.135, 0.050)
 
 
 # --- cordillera
-def range_(name, y, amp, base, seed, fogd, notch=0):
+def range_(name, y, half, amp, base, seed, fogd, peaks, floor):
     m = Mat(name)
     g = m.n('NewGeometry')
     z = m.n('SeparateXYZ', Vector=g.outputs['Normal']).outputs['Z']
@@ -60,24 +60,11 @@ def range_(name, y, amp, base, seed, fogd, notch=0):
             24,
         )
     )
-
-    def hh(x, yy):
-        X = x + 7 * (fbm(x * 0.06, yy * 0.06, seed + 31, 4) - 0.5) * 2
-        Y = yy + 7 * (fbm(x * 0.06 + 40, yy * 0.06, seed + 37, 4) - 0.5) * 2
-        d = (yy - y) / 22
-        prof = np.clip(1 - np.abs(d), 0, 1) ** 1.05
-        vee = 1 - notch * np.exp(-((x / 26) ** 2))
-        return base + amp * prof * vee * (
-            0.24
-            + 0.82 * fbm(X * 0.020 + seed, Y * 0.020 + 3, seed, 9, 0.55, True)
-            + 0.20 * fbm(X * 0.08, Y * 0.08, seed + 9, 6, 0.6, True)
-        ) * (0.62 + 0.66 * vnoise(x * 0.018 + seed, x * 0 + 1, seed + 5))
-
-    grid(name, -190, 190, y - 22, y + 22, 1000, 230, hh, mat)
+    massif(name, y, half, base, amp, peaks, seed, mat, floor, 0.034, 34, 1100, 1.35)
 
 
-range_('r1', 78, 44, -10, 6, 0.0062, 0.60)
-range_('r2', 132, 62, -10, 17, 0.0060, 0.50)
+range_('r1', 82, 112, 48, -10, 14, 0.0062, [(-44, 17, 0.62), (43, 18, 0.74), (-84, 22, 0.50), (86, 22, 0.48)], 0.20)
+range_('r2', 140, 170, 74, -10, 22, 0.0060, [(-82, 26, 0.52), (74, 26, 0.46), (-128, 30, 0.5), (132, 30, 0.5)], 0.26)
 # --- sea of cloud between the ridges
 CLD = (1.0, 0.90, 0.76) if DAY else (0.86, 0.34, 0.15)
 

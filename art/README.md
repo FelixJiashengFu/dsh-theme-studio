@@ -18,7 +18,9 @@ python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 numpy scipy pillow 
 npm run build && npm test
 ```
 
-在 4 核 CPU 上，小样约需半分钟，成品每幅约需 4–10 分钟。
+在 4 核 CPU 上，小样约需半分钟，成品每幅约需 2–10 分钟，圣诞因为针叶多，约需 25 分钟。
+
+小样看不出细节毛病。改完场景后，可以设置 `CROP=x0,x1,y0,y1`（占画面的比例，y 向上）直接运行场景脚本，只渲染一小块原尺寸画面。
 
 `bake.py` 为每幅画生成三个文件：
 

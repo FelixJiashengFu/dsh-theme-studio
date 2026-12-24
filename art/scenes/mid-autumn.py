@@ -72,7 +72,11 @@ grid('stone', 2.4, 11, -4.8, 0.2, 220, 130, hr, ROCK)
 TILE = one(lambda m: m.bsdf((0.16, 0.085, 0.055) if DAY else (0.030, 0.036, 0.050), 0.55), 'tile')
 WOOD = one(lambda m: m.bsdf((0.30, 0.055, 0.030) if DAY else (0.13, 0.026, 0.018), 0.55), 'wood')
 GOLD = gilt()
-LIT = one(lambda m: m.emit((1.0, 0.44, 0.13), 2.2), 'lit')
+LIT = (
+    lambda m: (lambda lw: m.done(m.emit(m.mixc(lw.outputs['Facing'], (1.35, 0.80, 0.34), (1.0, 0.24, 0.04)), 1.0)))(
+        m.t.nodes.new('ShaderNodeLayerWeight')
+    )
+)(Mat('lit'))
 px, py = -6.6, 6.6
 pz = float(hl(np.array([px]), np.array([py]))[0]) - 0.05
 lathe([(1.55, -0.6), (1.55, 0.16), (0, 0.16)], ROCK, (px, py, pz), dense=0, segs=6)
@@ -91,7 +95,12 @@ for z in (0.52, 1.52):
 obj('hip', hip_roof(1.72, 0.95, TILE), (px, py, pz + 1.66), (0, 0, 0.2))
 obj('hip', hip_roof(0.95, 0.72, TILE, 6, 0.18), (px, py, pz + 2.42), (0, 0, 0.2))
 lathe([(0, 0), (0.09, 0.04), (0.05, 0.16), (0.11, 0.28), (0.03, 0.42), (0, 0.60)], GOLD, (px, py, pz + 3.08), dense=4)
-obj('lamp', ball(LIT, 3), (px, py, pz + 1.18), scale=(0.17, 0.17, 0.22))
+obj('lamp', ball(LIT, 3), (px, py, pz + 1.18), scale=(0.17, 0.17, 0.20))
+[
+    lathe([(0, 0), (0.085, 0), (0.085, 0.035), (0, 0.035)], GOLD, (px, py, pz + 1.18 + q), dense=0, segs=24)
+    for q in (-0.215, 0.180)
+]
+tube([(px, py, pz + 1.38), (px, py, pz + 1.72)], GOLD, 0.008)
 point((px, py, pz + 1.1), (1.0, 0.50, 0.18), 60 if DAY else 90, 0.2)
 # --- the jade rabbit, listening to the tide
 m = Mat('jade')
@@ -110,7 +119,9 @@ JADE = m.done(
 rx_, ry_ = 4.25, -2.6
 rz = float(hr(np.array([rx_]), np.array([ry_]))[0])
 obj('rabbit', jade_rabbit(JADE), (rx_, ry_, rz - 0.06), (0, 0, -0.30), 0.80)
-EYE = ball(one(lambda m: m.bsdf((0.45, 0.02, 0.02), 0.1), 'eye'), 2)
+RB_ = bpy.data.objects['rabbit']
+EYE = ball(one(lambda m: m.bsdf((0.10, 0.015, 0.02), 0.06, Coat_Weight=1.0), 'eye'), 3)
+[setattr(obj('eye', EYE, (-0.56, q * 0.176, 1.215), scale=0.032), 'parent', RB_) for q in (-1, 1)]
 # --- osmanthus: leathery leaves, clusters of tiny gold flowers
 BARK = one(lambda m: m.bsdf((0.12, 0.075, 0.045), 0.8), 'bark')
 LEAF = leafy('leaf', (0.012, 0.050, 0.024) if not DAY else (0.030, 0.11, 0.045), 0.22, 0.28)
@@ -162,7 +173,7 @@ for _ in range(34):
         rng.uniform(0.08, 0.12),
     )
 area((-3, -9, 6.5), (-4, -4, 5), (1.0, 0.93, 0.82), 260 if DAY else 210, 2)
-area((9, -7, 5), (5, -2.6, 1), (0.86, 0.94, 1.0), 200 if DAY else 170, 1.6)
+area((9, -7, 5), (5, -2.6, 1), (0.86, 0.94, 1.0), 200 if DAY else 420, 1.6)
 sun((-0.08, -0.86, -0.32), (1.0, 0.82, 0.56) if DAY else (1.0, 0.86, 0.62), 2.4 if DAY else 1.0, 0.05)
 world((0.62, 0.60, 0.56) if DAY else (0.020, 0.034, 0.050), 1.0)
 finish_scene(OUT)

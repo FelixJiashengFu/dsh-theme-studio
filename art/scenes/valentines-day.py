@@ -77,22 +77,70 @@ def heart_in(p):
 
 
 tips = []
-for dx, k, sd in [(-0.42, 1.0, 1), (0.42, 1.0, 5), (-0.10, 0.9, 9), (0.16, 0.9, 12)]:
+for dx, k, sd in [(-0.36, 1.0, 1), (0.22, 1.0, 3), (-0.10, 0.9, 9), (0.14, 0.9, 12)]:
     branches(
         np.random.default_rng(sd),
         (dx * 0.12, 0, 0.32),
         (dx, rng.normal(0, 0.1), 1),
         2.0 * k,
         0.17 * k,
-        5,
+        4,
         BARK,
-        0.50,
-        0.015,
-        0.16,
+        0.30,
+        0.012,
+        0.13,
         tips,
-        0.72,
+        0.70,
     )
-tube(smooth([(0, 0, 0.1), (-0.05, 0, 0.55), (0.03, 0, 1.0)], 8, False), BARK, 0.24, taper=np.linspace(1.5, 0.8, 17))
+tube(
+    smooth([(0, 0, 0.1), (-0.02, 0, 0.50), (0.0, 0, 1.15)], 8, False),
+    BARK,
+    0.24,
+    taper=np.interp(np.linspace(0, 1, 17), [0, 0.12, 0.4, 1], [2.1, 1.55, 1.15, 0.12]),
+)
+for a, L in [(-0.5, 0.75), (0.35, 0.70), (1.5, 0.6), (2.7, 0.8), (3.6, 0.7), (4.6, 0.55)]:
+    c, s = np.cos(a), np.sin(a)
+    tube(
+        smooth(
+            [
+                (0, 0, 0.52),
+                (c * 0.26, s * 0.22, 0.40),
+                (c * L, s * L * 0.8, float(isl(np.array([c * L]), np.array([s * L * 0.8]))[0]) - 0.05),
+            ],
+            7,
+            False,
+        ),
+        BARK,
+        0.10,
+        taper=np.linspace(1.3, 0.25, 15),
+    )  # roots
+gr = np.random.default_rng(99)
+TUFT = []
+for k in range(5):
+    b = Build()
+    for _ in range(46):
+        a, q = gr.uniform(0, TAU), 0.42 * np.sqrt(gr.random())
+        h = gr.uniform(0.30, 0.75)
+        bend = gr.uniform(0.08, 0.34)
+        d = gr.uniform(0, TAU)
+        t = np.linspace(0, 1, 5)
+        G_ = np.stack(
+            [q * np.cos(a) + bend * np.cos(d) * t**2, q * np.sin(a) + bend * np.sin(d) * t**2, h * t * (1 - 0.12 * t)],
+            -1,
+        )
+        U = np.array([-np.sin(d), np.cos(d), 0])
+        w = 0.014 * (1 - t**2) + 0.0015
+        b.add(np.concatenate([G_ + U * w[:, None], G_ - U * w[:, None]]), [(j, j + 1, 6 + j, 5 + j) for j in range(4)])
+    TUFT.append(b.make('tuft', [leafy('gr', (0.14, 0.24, 0.050) if DAY else (0.030, 0.050, 0.022), 0.6, 0.5)]))
+for x, y in zip(gr.uniform(-3.4, 3.4, 5200), gr.uniform(-2.2, 2.2, 5200)):
+    if (x / 3.36) ** 2 + (y / 2.2) ** 2 < 1:
+        obj(
+            'g',
+            TUFT[gr.integers(5)],
+            (x, y, float(isl(np.array([x]), np.array([y]))[0]) - 0.01),
+            (0, 0, gr.uniform(0, 6)),
+            gr.uniform(0.13, 0.25),
+        )
 
 
 def pet(name, c0, c1):
@@ -154,7 +202,14 @@ for _ in range(1500):
     obj(
         'pt',
         P1[rng.integers(3)],
-        (x, y, max(0.012, float(isl(np.array([x]), np.array([y]))[0]) + 0.02)),
+        (
+            x,
+            y,
+            max(
+                0.012,
+                float(isl(np.array([x]), np.array([y]))[0]) + (0.02 if (x / 3.3) ** 2 + (y / 2.1) ** 2 > 1 else 0.11),
+            ),
+        ),
         (rng.normal(0, 0.25), rng.normal(0, 0.25), rng.uniform(0, 6)),
         rng.uniform(0.055, 0.095),
     )
@@ -164,54 +219,121 @@ WHT = one(lambda m: m.bsdf((0.96, 0.92, 0.90), 0.45, Subsurface_Weight=0.2, Subs
 for sx in (-1, 1):
     tube([(sx * 0.42 + 1.55, -0.55, 3.3), (sx * 0.42 + 1.55, -0.55, 1.02)], ROPE, 0.012)
 soft(obj('seat', box_mesh(0.52, 0.15, 0, 0.05, WHT), (1.55, -0.55, 1.0)), 0.015)
+FEA = one(
+    lambda m: m.mix(
+        0.28,
+        m.bsdf((0.96, 0.94, 0.95), 0.55, Subsurface_Weight=0.2, Subsurface_Scale=0.03),
+        m.n('BsdfTranslucent', Color=(1.0, 0.93, 0.94)),
+    ),
+    'feather',
+)
+BILL = one(lambda m: m.bsdf((0.95, 0.30, 0.05), 0.35, Coat_Weight=0.4), 'bill')
+JET = one(lambda m: m.bsdf((0.012, 0.010, 0.012), 0.25, Coat_Weight=0.6), 'jet')
 
 
 def swan(x, y, k, f):
-    parts = [
-        ((0, 0, 0.16), (0.52, 0.27, 0.24)),
-        ((-0.36, 0, 0.24), (0.26, 0.10, 0.13), (0, 0.5, 0)),
-        ((0.34, 0, 0.16), (0.20, 0.17, 0.19)),
-    ]
-    b = obj(
-        'swan',
-        sdf_mesh('sw', parts, WHT, (-0.9, -0.4, -0.12), (0.75, 0.4, 0.6), 80, 0.12),
-        (x, y, 0.0),
-        (0, 0, 0),
-        (k * f, k, k),
+    """A mute swan with raised wings, every feather placed; f is the way it faces."""
+    e = link(bpy.data.objects.new('swan', None))
+    e.location = (x, y, 0)
+    e.scale = (k * f, k, k)
+    r = np.random.default_rng(6 + int(f))
+
+    def own(o):
+        o.parent = e
+        return o
+
+    own(
+        obj(
+            'body',
+            sdf_mesh(
+                'sw',
+                [
+                    ((0, 0, 0.15), (0.50, 0.25, 0.22)),
+                    ((0.30, 0, 0.17), (0.24, 0.19, 0.21)),
+                    ((-0.40, 0, 0.24), (0.26, 0.12, 0.11), (0, 0.42, 0)),
+                ],
+                FEA,
+                (-0.9, -0.4, -0.12),
+                (0.75, 0.4, 0.6),
+                90,
+                0.12,
+            ),
+        )
     )
-    P = smooth(
+    N = smooth(
         [
-            (0.42, 0, 0.20),
-            (0.60, 0, 0.42),
-            (0.56, 0, 0.66),
-            (0.40, 0, 0.84),
-            (0.44, 0, 1.02),
-            (0.60, 0, 1.06),
-            (0.70, 0, 0.98),
+            (0.36, 0, 0.20),
+            (0.56, 0, 0.38),
+            (0.575, 0, 0.60),
+            (0.46, 0, 0.80),
+            (0.425, 0, 0.97),
+            (0.51, 0, 1.085),
+            (0.62, 0, 1.075),
         ],
         10,
         False,
     )
-    t = tube(
-        P,
-        WHT,
-        0.066,
-        taper=np.concatenate(
-            [np.linspace(1.6, 0.85, 40), np.linspace(0.85, 1.18, 14), np.linspace(1.1, 0.55, len(P) - 54)]
-        ),
-        res=6,
+    own(
+        tube(
+            N,
+            FEA,
+            0.060,
+            taper=np.concatenate([np.linspace(2.0, 0.95, 22), np.linspace(0.95, 0.80, len(N) - 22)]),
+            res=6,
+        )
     )
-    t.location = (x, y, 0)
-    t.scale = (k * f, k, k)
-    q = lathe(
-        [(0, 0), (0.036, 0.01), (0.028, 0.07), (0, 0.15)],
-        one(lambda m: m.bsdf((0.95, 0.30, 0.06), 0.4), 'beak'),
-        (x + 0.70 * k * f, y, 0.98 * k),
-        k,
-        16,
-        r=(0, (2.0 if f > 0 else -2.0), 0),
-        dense=3,
+    own(obj('head', ball(FEA, 3), (0.640, 0, 1.062), (0, 0.55, 0), (0.092, 0.056, 0.060)))
+    own(
+        lathe(
+            [(0, 0), (0.036, 0.004), (0.030, 0.05), (0.024, 0.10), (0.018, 0.125), (0, 0.135)],
+            BILL,
+            (0.700, 0, 1.030),
+            1,
+            20,
+            r=(0, 2.25, 0),
+            dense=3,
+        )
     )
+    own(obj('knob', ball(JET, 2), (0.708, 0, 1.052), scale=(0.026, 0.030, 0.024)))
+    [own(obj('eye', ball(JET, 2), (0.672, q * 0.046, 1.083), scale=0.0105)) for q in (-1, 1)]
+    PV_, PF_ = petal_data(1, 0.30, 0.16, 0.10, 0.25, 14, 5, 0.10)
+    b = Build()
+
+    def feather(at, d, n, L):
+        d = np.array(d, float)
+        d /= np.linalg.norm(d)
+        n = np.array(n, float)
+        n -= d * n.dot(d)
+        n /= np.linalg.norm(n)
+        b.add(PV_ * [0.62, 1, 1], PF_, 0, xf(L, np.stack([np.cross(d, n), d, n], 1), at))
+
+    for q in (-1, 1):
+        for row, (cnt, L0, L1, lift, out) in enumerate(
+            [
+                (13, 0.50, 0.34, 0, 0.235),
+                (12, 0.34, 0.24, 0.035, 0.262),
+                (12, 0.22, 0.16, 0.055, 0.280),
+                (10, 0.15, 0.11, 0.060, 0.290),
+            ]
+        ):
+            for i in range(cnt):
+                t = i / (cnt - 1)
+                at = (
+                    0.27 - 0.50 * t,
+                    q * (out - 0.05 * t),
+                    0.20 + 0.17 * np.sin(np.pi * (0.15 + 0.7 * t)) + lift - 0.03 * row * t,
+                )
+                up = 0.10 + 0.85 * (1 - t) ** 0.8
+                feather(
+                    at,
+                    (-1, q * (0.10 - 0.14 * t), up + r.normal(0, 0.03)),
+                    (0.05, q, 0.32),
+                    (L0 + (L1 - L0) * t) * r.uniform(0.94, 1.06),
+                )
+    for i in range(9):
+        a = (i - 4) / 4
+        feather((-0.52, a * 0.05, 0.30), (-1, a * 0.42, 0.42), (0.2, a * 0.3, 1), 0.27 - 0.05 * abs(a))
+    own(obj('wings', b.make('wings', [FEA])))
 
 
 swan(-4.55, -2.6, 0.92, 1)

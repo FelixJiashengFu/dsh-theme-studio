@@ -161,7 +161,7 @@ def fir(name, seed, boughs, height=6.0, base=1.55):
     parts.append(
         (
             (
-                np.concatenate([ring_(0.13, -0.3), ring_(0.012, height)]),
+                np.concatenate([ring_(0.11, -0.3), ring_(0.016, height - 1.1)]),
                 np.array([[k, (k + 1) % 8, 8 + (k + 1) % 8, 8 + k] for k in range(8)]),
                 np.full(8, 2),
             ),
@@ -206,7 +206,7 @@ obj(
 
 
 # --- mountains and painted sky
-def ridge(name, y, amp, base, seed, color, snowline, fogd, cx, wid):
+def ridge(name, y, half, amp, base, seed, snowline, fogd, peaks):
     m = Mat(name)
     g = m.n('NewGeometry')
     z = m.n('SeparateXYZ', Vector=g.outputs['Normal']).outputs['Z']
@@ -236,38 +236,11 @@ def ridge(name, y, amp, base, seed, color, snowline, fogd, cx, wid):
             m.mix(f, m.emit(m.mixc(m.math('MULTIPLY', lit, 0.5), rk, hi)), m.emit(m.mixc(lit, lo, hi))), AIR, fogd, 30
         )
     )
-
-    def height(x, yy):
-        X = x + 8 * (fbm(x * 0.045, yy * 0.045, seed + 31, 4) - 0.5) * 2
-        Y = yy + 8 * (fbm(x * 0.045 + 40, yy * 0.045, seed + 37, 4) - 0.5) * 2
-        d = (yy - y) / 26
-        prof = np.clip(1 - np.abs(d), 0, 1) ** 1.05
-        crown = (
-            0.55 + 0.60 * np.exp(-(((x - cx) / wid) ** 2)) + 0.16 * np.exp(-(((x - cx - wid * 2.1) / (wid * 0.8)) ** 2))
-        )
-        big = fbm(X * 0.021 + seed, Y * 0.021 + 3, seed, 4, 0.5, True)
-        return base + amp * prof * crown * (
-            0.20 + 0.86 * big + 0.16 * (fbm(X * 0.10, Y * 0.10, seed + 9, 6, 0.55, True) - 0.4)
-        )
-
-    half = 62 if y < 120 else 92
-    massif(
-        name,
-        -half,
-        half,
-        y - 26,
-        y + 26,
-        (1500 if W > 1200 else 800),
-        (620 if W > 1200 else 330),
-        height,
-        mat,
-        230000 if W > 1200 else 120000,
-        seed,
-    )
+    massif(name, y, half, base, amp, peaks, seed, mat)
 
 
-ridge('near', 96, 33, -5, 14, None, 0.50, 0.0058, 3, 15)
-ridge('far', 156, 66, -7, 29, None, 0.42, 0.0050, 30, 26)
+ridge('near', 96, 75, 30, -5, 14, 0.50, 0.0058, [(9, 17, 0.72), (40, 12, 0.30), (-24, 13, 0.34)])
+ridge('far', 158, 110, 46, -7, 22, 0.42, 0.0050, [(-36, 24, 0.52), (58, 22, 0.56), (4, 20, 0.30)])
 
 sw, sh = 2048, 1024
 yy, xx = np.mgrid[0:sh, 0:sw]
