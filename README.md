@@ -7,7 +7,7 @@ DSH 左侧栏 **主题**：全界面双模式调色工坊。内置 **56 款** �
 ## 核心能力
 
 1. **56 款精选主题库 + 我的主题**：保留 3.0 全部 24 款的 ID 与顺序，新增 24 款节日主题，以及 8 款常驻主题——**敦煌飞天、雨过天青、朱墙金瓦、藏蓝黄铜、樱桃可乐、柠檬汽水、蒸汽波、珊瑚礁**。支持中英文名称、氛围标签与 `#十六进制` 搜索（快捷键 `/`）、分组筛选、星标收藏与**最近使用**快捷栏。
-2. **全界面深度着色（150+ 项 DSH 官方令牌）**：通过 `ctx.theme.overrideTokens` 统一接管底色层次、聊天气泡、主输入框、卡片、悬停态、菜单与下拉选择器、侧栏激活项与毛玻璃控件、滚动条、提示条、文件差异、悬停卡片、JSON 树与图表，以及 **Shiki 代码块语法高亮**（`--shiki-token-*`），随 DSH 浅色/深色自动切换，恢复默认或停用插件时彻底清理。
+2. **全界面深度着色（150+ 项 DSH 官方令牌）**：通过 `ctx.theme.overrideTokens` 统一接管底色层次、聊天气泡、主输入框、卡片、悬停态、菜单与下拉选择器、侧栏激活项与毛玻璃控件、滚动条、提示条、文件差异、悬停卡片、JSON 树与图表，以及 **Shiki 代码块语法高亮**（`--shiki-token-*`）；DSH 0.4 的文件预览也会使用同一套代码配色。随 DSH 浅色/深色自动切换，恢复默认或停用插件时彻底清理。
 3. **四场景双色实时样张 + WCAG 对比度仪**：可在 **对话与代码**、**卡片与控件**、**色板与对比度**、**Antigravity** 四个场景间切换，模拟红、绿、蓝色盲的观感，实时标注当前宿主模式，查看主文字、次要文字与强调色的精确对比度（AA / AAA），并在色板视图点击任意色块复制色值。
 4. **四分区调色工作台（配色 / 样式 / 工坊与分享 / Antigravity）**：
    - **配色**：强调色取色器、7 组自动生成的和谐色推荐豆、浅/深生效色值与对比度透明读数、色彩浓度（极简素雅 / 柔和 / 标准 / 浓郁）、高对比增强（AAA 7:1）与代码语法风格（自动 / 随主题 / 鲜明 / 极简）。
@@ -70,14 +70,14 @@ npm pack --dry-run --ignore-scripts
 npm pack --ignore-scripts
 ```
 
-用 DSH **插件 → 添加插件** 安装生成的 `local-theme-studio-4.1.0.tgz`。升级时保留原 `.tgz` 归档，通过插件管理器卸载旧版后再安装 4.1。4.1 沿用 3.0 和 4.0 的偏好设置（`theme-studio:preferences:v3`），收藏与自定义主题无需迁移；也会读取 1.0（`theme-studio:style`）与 2.0（`theme-studio:preferences:v2`）的设置，且绝不改写旧键。回退到 3.0 时，新增 8 款主题的选择会恢复为默认。
+用 DSH **插件 → 添加插件** 安装生成的 `local-theme-studio-4.1.0.tgz`。升级时保留原 `.tgz` 归档，通过插件管理器卸载旧版后再安装 4.1。4.1 沿用 3.0 和 4.0 的偏好设置（`theme-studio:preferences:v3`），收藏与自定义主题无需迁移；也会读取 1.0（`theme-studio:style`）与 2.0（`theme-studio:preferences:v2`）的设置，且绝不改写旧键。回退到 3.0 时，如果正在使用 4.0 新增的 32 款主题（24 款节日主题和 8 款常驻主题），会恢复为默认主题。
 
 ## English
 
 Open **Themes** in the DeepSeek Harness sidebar to explore **56 WCAG-verified light-and-dark presets**, including a **24-festival collection**, pair separate day and night presets, or synthesize custom palettes from three seed colors. Then take any theme to **Antigravity App, CLI, and IDE**.
 
 - **Festival collection**: Christmas, Lunar New Year 2027 (Year of the Goat), Eid, Diwali, Halloween, Hanukkah, and 18 more, each with a day and a night scene modeled and rendered in Blender at 2560×1440 ([sources](art/README.md)). The shelf lists the nearest festival first with a countdown; movable dates are included through 2030.
-- **Full-surface DSH theming (150+ official tokens)**: surfaces, chat bubbles, composer, menus, sidebar, scrollbars, toasts, file diffs, hover cards, JSON trees, and Shiki syntax highlighting, all through `ctx.theme.overrideTokens`.
+- **Full-surface DSH theming (150+ official tokens)**: surfaces, chat bubbles, composer, menus, sidebar, scrollbars, toasts, file diffs, hover cards, JSON trees, and Shiki syntax highlighting, all through `ctx.theme.overrideTokens`. File previews in DSH 0.4 use the same syntax colors.
 - **Four live preview scenes**: *Chat & Code*, *Cards & UI*, *Palette & WCAG*, and *Antigravity*, with contrast badges and protanopia, deuteranopia, and tritanopia simulation.
 - **Tabbed tuner**: accent harmonies, surface saturation, AAA contrast boost, code syntax style, corners, typography, sidebar finish, day and night pairing, editable custom themes (up to 24), undo and redo, and strict JSON/CSS export and import.
 - **Safe, offline, reversible**: **Try across DSH** stays in memory and reverts on `Escape`, **End trial**, or navigating away. **Restore DSH default** retracts only Studio’s overrides.
@@ -102,3 +102,13 @@ npm run antigravity -- --help
 The App loads at most 32 themes per plugin, so the full library is split into four. Each `install` replaces the previous one, including manual edits inside the `theme-studio*` plugin folders. Other plugins and schemes are left alone.
 
 To bring an Antigravity theme into DSH, paste its App or CLI JSON under **Mix & Share > Import JSON**. Import the light and dark files of one theme in turn to combine them.
+
+### Install in DeepSeek Harness
+
+Theme Studio 4.1 supports DeepSeek Harness 0.3 from `0.3.0-rc.4` and 0.4 from `0.4.0-alpha.1`. It has been tested on `0.3.0-rc.4`, `0.3.0-rc.5`, and `0.4.0-alpha.1`. It has no runtime dependencies and makes no network requests.
+
+1. Download `local-theme-studio-4.1.0.tgz` from the release, or build it with `npm run build` and `npm pack --ignore-scripts`.
+2. To upgrade, remove the old version in the DSH plugin manager first. Preferences, favorites, and custom themes from 3.0 and 4.0 are kept.
+3. In DSH, add the `.tgz` file from the **Plugins** page.
+
+If you go back to 3.0 while using one of the 32 themes added in 4.0, DSH returns to the default theme.
