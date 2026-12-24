@@ -52,10 +52,14 @@ def picture(array):
     return Image.fromarray((np.clip(array, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
-def webp(image, quality):
-    out = io.BytesIO()
-    image.save(out, 'WEBP', quality=quality, method=6)
-    return out.getvalue()
+def webp(image, quality, limit):
+    """Encodes under `limit` KB; a million grains of powder need a lower quality than a clear sky."""
+    while True:
+        out = io.BytesIO()
+        image.save(out, 'WEBP', quality=quality, method=6)
+        if out.tell() <= limit * 1024 or quality <= 60:
+            return out.getvalue()
+        quality -= 4
 
 
 def chat_art(master, canvas, muted):
@@ -97,9 +101,9 @@ def bake(source, folder, name, mode, tone):
     master = Image.open(source).convert('RGB')
     home = master if master.size == HOME else master.resize(HOME, Image.LANCZOS)
     files = {
-        'home': webp(home, 88),
-        'chat': webp(chat_art(master, canvas, muted), 84),
-        'card': webp(master.resize(CARD, Image.LANCZOS), 82),
+        'home': webp(home, 88, 1100),
+        'chat': webp(chat_art(master, canvas, muted), 84, 80),
+        'card': webp(master.resize(CARD, Image.LANCZOS), 82, 120),
     }
     worst = contrast(pixels(Image.open(io.BytesIO(files['chat']))), muted).min()
     if worst < AA:

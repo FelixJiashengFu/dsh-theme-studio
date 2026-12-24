@@ -8,10 +8,11 @@
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./assets/*": "./lib/assets/*",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs/*.md", "docs/preview.svg"],
+  "files": ["index.js", "client.js", "lib/assets", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs/*.md", "docs/preview.svg"],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",

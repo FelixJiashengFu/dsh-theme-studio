@@ -2,7 +2,7 @@ import { blendHex, ensureContrast, hexToHsl, hslToHex } from './color.js';
 import { normalizeChoice, presetFor } from './state.js';
 import { MODES, modePresetId, previewPalette } from './appearance.js';
 import { createZip } from './zip.js';
-import { WALLPAPER_SLOTS, wallpaperSvg } from './wallpaper.js';
+import { WALLPAPER_SLOTS, renderedWallpaper, wallpaperSvg } from './wallpaper.js';
 
 // Three Antigravity surfaces, three formats:
 // - App 2.42+  theme plugin: plugin.json + themes/<id>.json + assets/
@@ -115,9 +115,12 @@ export function antigravityAppTheme(value, mode, { customThemes = [], wallpapers
     },
     syntax,
     ...(wallpapers ? {
-      wallpapers: Object.fromEntries(WALLPAPER_SLOTS.map(slot => [slot, {
-        src: `assets/${id}-${slot}.svg`, rendering: 'auto', opacity: slot === 'home' ? 0.95 : 0.8,
-      }])),
+      wallpapers: Object.fromEntries(WALLPAPER_SLOTS.map(slot => {
+        const picture = renderedWallpaper(palette, { presetId, mode, slot });
+        return [slot, {
+          src: `assets/${id}-${slot}.${picture ? 'webp' : 'svg'}`, rendering: 'auto', opacity: picture?.opacity ?? (slot === 'home' ? 0.95 : 0.8),
+        }];
+      })),
     } : {}),
   };
 }
@@ -409,9 +412,19 @@ function bundleTitle(choices, customThemes, language) {
   return [...new Set(MODES.map(mode => antigravityLabel(presetFor(modePresetId(choice, mode), customThemes), language)))].join(' + ');
 }
 
-/** Files of one App theme plugin, with paths relative to the plugin root. */
+/** Paths under assets/ that an App export of these choices needs its caller to load. */
+export function antigravityArtPaths(choices, { customThemes = [], wallpapers = true } = {}) {
+  if (!wallpapers) return [];
+  return uniqueVariants(choices, customThemes).flatMap(({ choice, mode }) => WALLPAPER_SLOTS.map(slot =>
+    renderedWallpaper(previewPalette(choice, mode, customThemes), { presetId: modePresetId(choice, mode), mode, slot })?.path)).filter(Boolean);
+}
+
+/**
+ * Files of one App theme plugin, with paths relative to the plugin root.
+ * `art` holds the bytes of every path that antigravityArtPaths lists.
+ */
 export function antigravityPluginFiles(choices, {
-  customThemes = [], version = '1.0.0', wallpapers = true, language = 'en',
+  customThemes = [], version = '1.0.0', wallpapers = true, language = 'en', art = {},
   name = bundleName(choices, customThemes), title = bundleTitle(choices, customThemes, language),
 } = {}) {
   const variants = uniqueVariants(choices, customThemes);
@@ -422,7 +435,7 @@ export function antigravityPluginFiles(choices, {
       name,
       displayName: title,
       version,
-      description: `${variants.length} light and dark themes from Theme Studio, with matching syntax colors${wallpapers ? ' and animated SVG wallpapers' : ''}.`,
+      description: `${variants.length} light and dark themes from Theme Studio, with matching syntax colors${wallpapers ? ' and Home and Chat wallpapers' : ''}.`,
       logo: 'assets/logo.svg',
       keywords: ['theme', 'light', 'dark', 'wcag'],
     }) },
@@ -433,8 +446,13 @@ export function antigravityPluginFiles(choices, {
     files.push({ path: `themes/${id}.json`, content: json(antigravityAppTheme(choice, mode, { customThemes, wallpapers, language })) });
     if (!wallpapers) continue;
     const palette = previewPalette(choice, mode, customThemes);
+    const presetId = modePresetId(choice, mode);
     for (const slot of WALLPAPER_SLOTS) {
-      files.push({ path: `assets/${id}-${slot}.svg`, content: wallpaperSvg(palette, { presetId: modePresetId(choice, mode), slot }) });
+      const picture = renderedWallpaper(palette, { presetId, mode, slot });
+      if (picture && !art[picture.path]) throw new Error(`Missing artwork: ${picture.path}`);
+      files.push(picture
+        ? { path: `assets/${id}-${slot}.webp`, content: art[picture.path] }
+        : { path: `assets/${id}-${slot}.svg`, content: wallpaperSvg(palette, { presetId, slot }) });
     }
   }
   return files;

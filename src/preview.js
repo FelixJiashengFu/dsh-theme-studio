@@ -2,20 +2,11 @@ import { evaluateContrast, modePresetId, previewPalette, resolvedFont, resolvedR
 import { glyph } from './controls.js';
 import { presetFor } from './state.js';
 import { antigravityAppTheme } from './antigravity.js';
-import { wallpaperSvg } from './wallpaper.js';
+import { festivalArtPath, renderedWallpaper, wallpaperSvg } from './wallpaper.js';
 import { upcomingFestivals } from './festivals.js';
 
-const festivalArtCache = new Map();
-
-/** A festival scene as a CSS image. Only the featured card animates; the rest are stills. */
-function festivalArt(preset, mode, still = true) {
-  const key = `${preset.id}-${mode}-${still}`;
-  if (!festivalArtCache.has(key)) {
-    const svg = wallpaperSvg(previewPalette({ id: preset.id }, mode), { presetId: preset.id, slot: 'home', still });
-    festivalArtCache.set(key, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
-  }
-  return festivalArtCache.get(key);
-}
+/** Artwork ships beside the bundle; the build maps each path to its revisioned URL. */
+const artImage = path => `url("${STUDIO_ART[path]}")`;
 
 function paletteVariables(palette) {
   const vars = {};
@@ -147,10 +138,15 @@ export function VisionFilters() {
 function AntigravityScene({ value, mode, customThemes, wallpapers, t }) {
   const { seeds, art } = React.useMemo(() => {
     const palette = previewPalette(value, mode, customThemes);
-    const svg = wallpapers && wallpaperSvg(palette, { presetId: modePresetId(value, mode), slot: 'home' });
+    const theme = antigravityAppTheme(value, mode, { customThemes, wallpapers });
+    const presetId = modePresetId(value, mode);
+    const picture = renderedWallpaper(palette, { presetId, mode, slot: 'home' });
+    const image = () => (picture
+      ? artImage(picture.path)
+      : `url("data:image/svg+xml,${encodeURIComponent(wallpaperSvg(palette, { presetId, slot: 'home' }))}")`);
     return {
-      seeds: antigravityAppTheme(value, mode, { customThemes, wallpapers }).seeds,
-      art: svg ? `url("data:image/svg+xml,${encodeURIComponent(svg)}")` : 'none',
+      seeds: theme.seeds,
+      art: wallpapers ? { backgroundImage: image(), opacity: theme.wallpapers.home.opacity } : { backgroundImage: 'none' },
     };
   }, [value, mode, customThemes, wallpapers]);
   const vars = Object.fromEntries(Object.entries(seeds).map(([key, color]) => [`--tsw-ag-${key}`, color]));
@@ -161,7 +157,7 @@ function AntigravityScene({ value, mode, customThemes, wallpapers, t }) {
       h('span', { className: 'tsw__ag-row' }, t('sampleProject')),
       h('span', { className: 'tsw__ag-row' }, t('railTools'))),
     h('div', { className: 'tsw__ag-main' },
-      h('div', { className: 'tsw__ag-art', style: { backgroundImage: art }, 'aria-hidden': true }),
+      h('div', { className: 'tsw__ag-art', style: art, 'aria-hidden': true }),
       h('div', { className: 'tsw__ag-hero' },
         h('strong', null, t('agSampleGreeting')),
         h('div', { className: 'tsw__ag-composer' },
@@ -203,7 +199,7 @@ export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], h
       h('span', { className: 'tsw__sheet-grade', title: `${t('contrastText')} ${report.text.ratio.toFixed(1)}:1` },
         report.text.grade))),
   scene !== 'antigravity' && presetFor(modePreset, customThemes).group === 'festival' && h('div', {
-    className: 'tsw__sheet-art', 'aria-hidden': true, style: { backgroundImage: festivalArt(presetFor(modePreset), mode) },
+    className: 'tsw__sheet-art', 'aria-hidden': true, style: { backgroundImage: artImage(festivalArtPath(modePreset, mode, 'home')) },
   }),
   scene === 'controls'
     ? renderControlsScene(t)
@@ -236,7 +232,7 @@ export function FestivalShelf({ t, mode, selectedId, onSelect }) {
     h('ul', { className: 'tsw__festival-grid', id: listId }, (expanded ? festivals : festivals.slice(0, FEATURED_FESTIVALS)).map(({ preset, observance }, index) =>
       h('li', { key: preset.id, 'data-featured': index === 0 ? '' : undefined },
         h('button', { type: 'button', className: 'tsw__festival', 'aria-pressed': selectedId === preset.id, onClick: event => onSelect(preset.id, event.currentTarget) },
-          h('span', { className: 'tsw__festival-art', 'aria-hidden': true, style: { backgroundImage: festivalArt(preset, mode, index !== 0) } }),
+          h('span', { className: 'tsw__festival-art', 'aria-hidden': true, style: { backgroundImage: artImage(festivalArtPath(preset.id, mode, index === 0 ? 'home' : 'card')) } }),
           h('span', { className: 'tsw__festival-copy' },
             h('strong', null, t(`name.${preset.id}`)),
             observance && h('span', { className: 'tsw__festival-when', 'data-active': observance.active ? '' : undefined }, countdown(observance)),

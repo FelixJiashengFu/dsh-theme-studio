@@ -5,10 +5,10 @@ import { contrastRatio, validHex } from '../src/color.js';
 import { DEFAULT_CHOICE, createCustomTheme, parseImportedTheme } from '../src/state.js';
 import { previewPalette } from '../src/appearance.js';
 import {
-  antigravityAppTheme, antigravityArchive, antigravityCliFiles, antigravityCliTheme, antigravityIdeTheme,
+  antigravityAppTheme, antigravityArchive, antigravityArtPaths, antigravityCliFiles, antigravityCliTheme, antigravityIdeTheme,
   MAX_PLUGIN_THEMES, antigravityLabel, antigravityPluginFiles, antigravityPlugins, antigravityVsixFiles,
 } from '../src/antigravity.js';
-import { WALLPAPER_SLOTS, motifFor, wallpaperSvg } from '../src/wallpaper.js';
+import { WALLPAPER_SLOTS, festivalArtPath, motifFor, renderedWallpaper, wallpaperSvg } from '../src/wallpaper.js';
 
 const modes = ['light', 'dark'];
 const everyTheme = PRESETS.flatMap(({ id }) => modes.map(mode => ({ id, mode, choice: { ...DEFAULT_CHOICE, id } })));
@@ -120,11 +120,14 @@ test('exports follow tuning, split pairing, and custom themes, and never reuse a
   for (const theme of themes) for (const slot of WALLPAPER_SLOTS) assert.ok(paths.has(theme.wallpapers[slot].src));
 
   const plain = antigravityPluginFiles([choice], { ...options, wallpapers: false });
-  assert.ok(plain.every(({ path, content }) => !/-(home|chat)\.svg$/.test(path) && !content.includes('"wallpapers"')));
+  assert.ok(plain.every(({ path, content }) => !/-(home|chat)\./.test(path) && !content.includes('"wallpapers"')));
 });
 
 test('the App library is split so that no plugin exceeds the 32 themes Antigravity loads', () => {
-  const plugins = antigravityPlugins(PRESETS.map(({ id }) => ({ id })));
+  const everything = PRESETS.map(({ id }) => ({ id }));
+  const art = Object.fromEntries(antigravityArtPaths(everything).map(path => [path, new Uint8Array(1)]));
+  assert.equal(Object.keys(art).length, 96, '24 festivals, two modes, two slots');
+  const plugins = antigravityPlugins(everything, { art });
   assert.deepEqual(plugins.map(({ name }) => name), ['theme-studio', 'theme-studio-2', 'theme-studio-festivals', 'theme-studio-festivals-2']);
   const themes = plugins.map(({ files }) => files.filter(({ path }) => path.startsWith('themes/')).map(({ path }) => path));
   assert.ok(themes.every(paths => paths.length <= MAX_PLUGIN_THEMES));
@@ -132,7 +135,7 @@ test('the App library is split so that no plugin exceeds the 32 themes Antigravi
   for (const { name, files } of plugins) assert.equal(JSON.parse(files[0].content).name, name);
   assert.equal(new Set(plugins.map(({ files }) => JSON.parse(files[0].content).displayName)).size, 4);
   assert.throws(() => antigravityPluginFiles(PRESETS.map(({ id }) => ({ id }))), /a plugin can hold 32/);
-  assert.deepEqual(antigravityPlugins([{ id: 'christmas' }]).map(({ name }) => name), ['theme-studio-christmas']);
+  assert.deepEqual(antigravityPlugins([{ id: 'christmas' }], { art }).map(({ name }) => name), ['theme-studio-christmas']);
 });
 
 test('the CLI and IDE library exports hold all 112 themes without duplicate files', () => {
@@ -162,7 +165,35 @@ test('a hostile custom theme name cannot break out of the VSIX manifest or archi
   assert.throws(() => antigravityArchive('desktop', [{ id: 'neon' }]), /Unknown Antigravity target/);
 });
 
-test('wallpapers are small, stable, self-contained, and stop moving on request', () => {
+test('festival exports carry the rendered pictures and fall back to vector art on a retuned canvas', () => {
+  const choice = { ...DEFAULT_CHOICE, id: 'christmas' };
+  const paths = antigravityArtPaths([choice]);
+  assert.deepEqual(paths, ['light', 'dark'].flatMap(mode => ['home', 'chat'].map(slot => festivalArtPath('christmas', mode, slot))));
+  assert.deepEqual(antigravityArtPaths([choice], { wallpapers: false }), []);
+  assert.deepEqual(antigravityArtPaths([{ ...DEFAULT_CHOICE, id: 'neon' }]), []);
+  assert.throws(() => antigravityPluginFiles([choice]), /Missing artwork: festivals\/christmas-light-home\.webp/);
+
+  const art = Object.fromEntries(paths.map((path, index) => [path, Uint8Array.of(index)]));
+  const files = new Map(antigravityPluginFiles([choice], { art }).map(({ path, content }) => [path, content]));
+  for (const mode of modes) {
+    const { wallpapers } = JSON.parse(files.get(`themes/theme-studio-christmas-${mode}.json`));
+    for (const slot of WALLPAPER_SLOTS) {
+      assert.equal(wallpapers[slot].src, `assets/theme-studio-christmas-${mode}-${slot}.webp`);
+      assert.equal(files.get(wallpapers[slot].src), art[festivalArtPath('christmas', mode, slot)]);
+    }
+  }
+
+  const retuned = { ...choice, surfaceTint: 'neutral' };
+  const palette = previewPalette(retuned, 'dark');
+  assert.notEqual(palette.bg, previewPalette(choice, 'dark').bg);
+  assert.equal(renderedWallpaper(palette, { presetId: 'christmas', mode: 'dark', slot: 'chat' }), null);
+  assert.ok(renderedWallpaper(palette, { presetId: 'christmas', mode: 'dark', slot: 'home' }), 'Home keeps the picture');
+  const mixed = antigravityPluginFiles([retuned], { art }).map(({ path }) => path);
+  assert.ok(mixed.includes('assets/theme-studio-christmas-dark-home.webp') && mixed.includes('assets/theme-studio-christmas-dark-chat.svg'));
+  assert.equal(renderedWallpaper(palette, { presetId: 'constructor', mode: 'dark', slot: 'home' }), null);
+});
+
+test('vector wallpapers are small, stable, and self-contained, and hold still when asked', () => {
   const seen = new Set();
   for (const { id, mode, choice } of everyTheme) {
     for (const slot of WALLPAPER_SLOTS) {
@@ -178,7 +209,6 @@ test('wallpapers are small, stable, self-contained, and stop moving on request',
       const used = [...svg.matchAll(/class="([\w-]+)/g)].map(match => match[1]);
       for (const name of used) assert.ok(svg.includes(`.${name}{`), `${id} animates .${name}`);
       seen.add(svg);
-      assert.doesNotMatch(wallpaperSvg(palette, { presetId: id, slot, still: true }), /<style|@keyframes/);
     }
   }
   assert.equal(seen.size, everyTheme.length * WALLPAPER_SLOTS.length);

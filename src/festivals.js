@@ -8,18 +8,18 @@ export const FESTIVAL_PRESETS = [
     id: 'christmas', group: 'festival', tags: ['xmas', 'noel', 'snow', 'pine', '圣诞节', '平安夜', '雪'],
     when: { month: 12, day: 24, days: 3 },
     light: {
-      bg: '#F4F7F3', surface: '#FAFBF9', raised: '#E5EEE7', overlay: '#FDFDFC', rail: '#DCE8DF',
-      border: '#B0C6B9', edge: '#6F9480', ink: '#14302A', muted: '#4A605A', accent: '#A3182B',
+      bg: '#F3F5FA', surface: '#F9FAFD', raised: '#E5E9F4', overlay: '#FCFDFE', rail: '#DCE2F0',
+      border: '#B6BFD6', edge: '#7C8BB0', ink: '#182440', muted: '#4D566D', accent: '#9C2B23',
       success: '#1E6A45', warn: '#7E5207', error: '#A9293A',
     },
     dark: {
-      bg: '#0B211C', surface: '#12312A', raised: '#1C433A', overlay: '#234E44', rail: '#071713',
-      border: '#355B4E', edge: '#5E9580', ink: '#EDF6EF', muted: '#BCD5C9', accent: '#F6CC74',
+      bg: '#0C1730', surface: '#132140', raised: '#1C2D53', overlay: '#23355E', rail: '#080F22',
+      border: '#34486F', edge: '#5C78AE', ink: '#EEF3FF', muted: '#BCC9E3', accent: '#FFC46B',
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'White Christmas', description: 'Snow on the pines, a star on the tree, and firelight in the cabin window.' },
-      zh: { name: '圣诞雪夜', description: '松林落雪，树顶星亮，小屋的窗里透出炉火。' },
+      en: { name: 'White Christmas', description: 'A village under the aurora, one candlelit fir mirrored in the ice.' },
+      zh: { name: '圣诞雪夜', description: '极光下的雪夜村庄，一树烛光倒映在冰湖上。' },
     },
   },
   {
@@ -36,8 +36,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Lunar New Year 2027', description: 'Year of the Goat: a gilded paper-cut goat, red lanterns, and a sky of fireworks.' },
-      zh: { name: '丁未新春', description: '2027 丁未羊年：金羊剪纸、红灯高挂、烟花满天。' },
+      en: { name: 'Lunar New Year 2027', description: 'Year of the Goat: a gilt-horned goat on the summit, a gold-leaf moon, and plum blossom.' },
+      zh: { name: '丁未新春', description: '2027 丁未羊年：金羊立于山巅，鎏金圆月映着梅枝。' },
     },
   },
   {
@@ -54,8 +54,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Lantern Festival', description: 'A full moon and a thousand lanterns drifting into an indigo night.' },
-      zh: { name: '元宵灯会', description: '满月升起，千盏花灯浮上靛蓝夜空。' },
+      en: { name: 'Lantern Festival', description: 'Sky lanterns rising past the eaves of a water town toward the full moon.' },
+      zh: { name: '元宵灯会', description: '天灯越过水乡屋檐，升向一轮满月。' },
     },
   },
   {
@@ -72,26 +72,26 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'New Year’s Eve', description: 'A champagne countdown as fireworks open over the skyline.' },
-      zh: { name: '跨年烟火', description: '香槟色的倒数，城市天际线上烟火齐放。' },
+      en: { name: 'New Year’s Eve', description: 'Golden willow fireworks falling slowly into the bay.' },
+      zh: { name: '跨年烟火', description: '金色垂柳烟花，缓缓落进海湾。' },
     },
   },
   {
     id: 'valentines-day', group: 'festival', tags: ['love', 'heart', 'rose', 'romance', '爱心', '玫瑰'],
     when: { month: 2, day: 14, days: 1 },
     light: {
-      bg: '#FDEEF1', surface: '#FEF7F8', raised: '#F9DFE5', overlay: '#FFFBFC', rail: '#F7D5DD',
-      border: '#E1AEBB', edge: '#C07488', ink: '#3D1220', muted: '#6B4752', accent: '#B5173F',
+      bg: '#FDF0F2', surface: '#FEF8F9', raised: '#F9E2E7', overlay: '#FFFCFC', rail: '#F6D9E1',
+      border: '#DFB3C1', edge: '#BC7A92', ink: '#3A1428', muted: '#694958', accent: '#B21A48',
       success: '#1E6A45', warn: '#7E5207', error: '#A9293A',
     },
     dark: {
-      bg: '#2C0E1A', surface: '#3B1625', raised: '#4E1F32', overlay: '#58263A', rail: '#1F0912',
-      border: '#6A3347', edge: '#A85873', ink: '#FFEAF0', muted: '#E1B8C6', accent: '#FF94B2',
+      bg: '#2A1028', surface: '#391836', raised: '#4B2247', overlay: '#552A52', rail: '#1D0A1D',
+      border: '#65365A', edge: '#9F5C8C', ink: '#FFECF4', muted: '#DEBBD1', accent: '#FF98B4',
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Valentine’s Day', description: 'Rose-pink stationery with heart balloons on their way up.' },
-      zh: { name: '情人节', description: '玫瑰粉的信纸，心形气球轻轻升空。' },
+      en: { name: 'Valentine’s Day', description: 'A blossoming tree in the shape of a heart, alone on its island.' },
+      zh: { name: '情人节', description: '湖心小岛上，一棵开成心形的花树。' },
     },
   },
   {
@@ -108,8 +108,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Rio Carnival', description: 'Feathers, confetti, and samba drums turning the night purple and gold.' },
-      zh: { name: '里约狂欢', description: '羽饰、彩纸和桑巴鼓点，把夜色染成紫金。' },
+      en: { name: 'Rio Carnival', description: 'A gilded mask and a crown of peacock plumes against the violet night.' },
+      zh: { name: '里约狂欢', description: '鎏金面具与孔雀羽冠，沉进紫色的夜。' },
     },
   },
   {
@@ -144,8 +144,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'St. Patrick’s Day', description: 'Emerald hills, shamrocks, and a rainbow after the rain.' },
-      zh: { name: '圣帕特里克节', description: '翡翠丘陵、三叶草，和雨后的一道彩虹。' },
+      en: { name: 'St. Patrick’s Day', description: 'Dew on the shamrocks, light coming through every vein.' },
+      zh: { name: '圣帕特里克节', description: '沾着露水的三叶草，叶脉透出光来。' },
     },
   },
   {
@@ -162,8 +162,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Eid', description: 'A crescent and lanterns for Eid al-Fitr and Eid al-Adha.' },
-      zh: { name: '尔德节', description: '新月与灯笼，迎接开斋节和宰牲节。' },
+      en: { name: 'Eid', description: 'A crescent and pierced brass lanterns for Eid al-Fitr and Eid al-Adha.' },
+      zh: { name: '尔德节', description: '新月与镂空铜灯，迎接开斋节和宰牲节。' },
     },
   },
   {
@@ -175,13 +175,13 @@ export const FESTIVAL_PRESETS = [
       success: '#1E6A45', warn: '#7E5207', error: '#A9293A',
     },
     dark: {
-      bg: '#1A2430', surface: '#242F3D', raised: '#2F3D4E', overlay: '#374658', rail: '#121A23',
-      border: '#405466', edge: '#66839C', ink: '#F1F6EA', muted: '#C2CFCF', accent: '#BCE47E',
+      bg: '#10262D', surface: '#18333C', raised: '#22434E', overlay: '#294D58', rail: '#0A1A20',
+      border: '#355962', edge: '#5A8C96', ink: '#EFF7F0', muted: '#BCD3D1', accent: '#B8E07C',
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Nowruz', description: 'A new year at the equinox: wheat sprouts, hyacinths, and a returning sun.' },
-      zh: { name: '诺鲁孜节', description: '春分新岁：青苗、风信子与重新升起的太阳。' },
+      en: { name: 'Nowruz', description: 'A new year at the equinox: wheat sprouts, hyacinths, and goldfish before a turquoise niche.' },
+      zh: { name: '诺鲁孜节', description: '春分新岁：青苗、风信子、金鱼与绿松石拱龛。' },
     },
   },
   {
@@ -198,8 +198,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Easter', description: 'Pastel eggs hidden in the grass, and two ears giving the rabbit away.' },
-      zh: { name: '复活节', description: '粉彩蛋藏进青草，兔子只露出两只耳朵。' },
+      en: { name: 'Easter', description: 'Enamel eggs laced with gold among the flowers, and a porcelain rabbit keeping watch.' },
+      zh: { name: '复活节', description: '金丝珐琅彩蛋散落花丛，瓷兔静坐其间。' },
     },
   },
   {
@@ -216,8 +216,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Songkran', description: 'Cool water in the April heat and golden shower blossoms on the street.' },
-      zh: { name: '泼水节', description: '清水泼开暑气，金链花落满街头。' },
+      en: { name: 'Songkran', description: 'A silver bowl of petals and cool water beneath golden shower blossoms.' },
+      zh: { name: '泼水节', description: '银钵盛满花瓣与清水，金链花从枝头垂落。' },
     },
   },
   {
@@ -234,8 +234,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Vesak', description: 'Lotus opening on still water under rows of paper lanterns.' },
-      zh: { name: '卫塞节', description: '莲花初开，灯影落在静水上。' },
+      en: { name: 'Vesak', description: 'Lotus in bloom as floating lanterns drift away under the moon.' },
+      zh: { name: '卫塞节', description: '莲花初开，漂灯在月下的静水上远去。' },
     },
   },
   {
@@ -252,8 +252,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Dragon Boat', description: 'Bamboo leaves, rice dumplings, and drums driving the dragon boats.' },
-      zh: { name: '端午龙舟', description: '竹叶裹粽，鼓声催着龙舟破浪。' },
+      en: { name: 'Dragon Boat', description: 'A vermilion dragon boat parting the mist between ink-wash peaks.' },
+      zh: { name: '端午龙舟', description: '水墨山影间，一叶朱漆龙舟破开江雾。' },
     },
   },
   {
@@ -288,8 +288,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Inti Raymi', description: 'The Inca sun reborn at the Andean winter solstice.' },
-      zh: { name: '太阳祭', description: '安第斯山巅，印加人的太阳在冬至重生。' },
+      en: { name: 'Inti Raymi', description: 'The Inca sun, beaten in gold, reborn above a sea of cloud.' },
+      zh: { name: '太阳祭', description: '云海之上，印加人的金日轮在冬至重生。' },
     },
   },
   {
@@ -306,8 +306,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Qixi', description: 'Magpies bridge the Milky Way between Vega and Altair.' },
-      zh: { name: '七夕星桥', description: '喜鹊搭桥，牛郎织女隔着银河相望。' },
+      en: { name: 'Qixi', description: 'Magpies arch across the Milky Way between two lovers on two summits.' },
+      zh: { name: '七夕星桥', description: '喜鹊衔起银河，牛郎织女在两座山巅相望。' },
     },
   },
   {
@@ -324,8 +324,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Mid-Autumn Moon', description: 'A full moon, the jade rabbit, and osmanthus drifting over the clouds.' },
-      zh: { name: '中秋月圆', description: '一轮满月，玉兔捣药，桂花香浮在云上。' },
+      en: { name: 'Mid-Autumn Moon', description: 'The moon rises from the sea while a jade rabbit listens to the tide.' },
+      zh: { name: '中秋月圆', description: '海上生明月，玉兔听潮，桂枝垂落。' },
     },
   },
   {
@@ -342,8 +342,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Diwali', description: 'Rows of diyas and rangoli lighting up the darkest new-moon night.' },
-      zh: { name: '排灯节', description: '一排排油灯与兰果丽花纹，照亮新月之夜。' },
+      en: { name: 'Diwali', description: 'A rangoli of fresh petals ringed by oil lamps on the darkest night.' },
+      zh: { name: '排灯节', description: '花瓣铺成兰果丽，一圈油灯照亮新月之夜。' },
     },
   },
   {
@@ -360,8 +360,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Halloween', description: 'An orange moon, bats, and a row of pumpkins up to no good.' },
-      zh: { name: '万圣夜', description: '橙月、蝙蝠，和一排不怀好意的南瓜灯。' },
+      en: { name: 'Halloween', description: 'An amber moon behind the manor in the mist, and pumpkins up to no good.' },
+      zh: { name: '万圣夜', description: '琥珀色的满月升在雾中庄园背后，南瓜灯不怀好意。' },
     },
   },
   {
@@ -378,8 +378,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Día de Muertos', description: 'Marigold paths and candlelight beneath the papel picado.' },
-      zh: { name: '亡灵节', description: '万寿菊铺路，剪纸旗下点起烛光。' },
+      en: { name: 'Día de Muertos', description: 'A marigold arch and a path of candles, lighting the way home.' },
+      zh: { name: '亡灵节', description: '万寿菊拱门下烛光成路，为归来的人引航。' },
     },
   },
   {
@@ -396,8 +396,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Thanksgiving', description: 'Maple leaves, pumpkin pie, and warm light down a long table.' },
-      zh: { name: '感恩节', description: '枫叶、南瓜派与长桌上的暖光。' },
+      en: { name: 'Thanksgiving', description: 'A long table under the golden maple, candles lit and seats waiting.' },
+      zh: { name: '感恩节', description: '金枫树下一张长桌，烛光等着入座的人。' },
     },
   },
   {
@@ -414,8 +414,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Hanukkah', description: 'A menorah lit night by night in winter blue and silver.' },
-      zh: { name: '光明节', description: '九枝烛台逐夜点亮，蓝银如冬夜星光。' },
+      en: { name: 'Hanukkah', description: 'A menorah in a snowy window, nine flames against the blue hour.' },
+      zh: { name: '光明节', description: '雪窗前的烛台，九支烛光映着蓝调时分。' },
     },
   },
   {
@@ -432,8 +432,8 @@ export const FESTIVAL_PRESETS = [
       success: '#85D79F', warn: '#F3C46C', error: '#FF9A98',
     },
     copy: {
-      en: { name: 'Kwanzaa', description: 'Seven candles in red, black, and green for harvest and community.' },
-      zh: { name: '宽扎节', description: '红、黑、绿七支烛光，致敬收获与社区。' },
+      en: { name: 'Kwanzaa', description: 'Seven candles in red, black, and green on carved wood before a low sun.' },
+      zh: { name: '宽扎节', description: '木雕烛台上红、黑、绿七支烛光，身后落日正圆。' },
     },
   },
 ];

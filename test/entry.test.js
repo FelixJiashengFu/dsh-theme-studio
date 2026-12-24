@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,17 @@ test('the packed Client is a lazy factory for the manifest package name with zer
   assert.equal(typeof loaded[0].factory, 'function');
   assert.equal(manifest.version, '4.0.0');
   assert.equal(manifest.exports['./client'], './client.js');
+
+  // DSH resolves artwork through the package's own "./assets/*" export and caches it forever, so names carry a digest.
+  const references = [];
+  const plugin = loaded[0].factory(Object.assign(() => ({ createElement() {} }), { asset: reference => { references.push(reference); return reference; } }));
+  assert.equal(typeof plugin.apply, 'function');
+  assert.equal(references.length, 24 * 2 * 3);
+  for (const reference of references) {
+    const [, name, revision] = reference.match(/^plugins\/@local\/theme-studio\/assets\/festivals\/([\w-]+)-([0-9a-f]{12})\.webp$/);
+    const bytes = await readFile(new URL(manifest.exports['./assets/*'].replace('*', `festivals/${name}-${revision}.webp`), root));
+    assert.equal(createHash('sha1').update(bytes).digest('hex').slice(0, 12), revision);
+  }
   assert.equal(Object.keys(manifest.dependencies ?? {}).length, 0);
 });
 

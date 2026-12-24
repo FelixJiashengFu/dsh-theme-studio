@@ -7,7 +7,7 @@ import {
 import { MODES, appearanceFor, evaluateContrast, exportCssSnippet, modePresetId, previewPalette } from './appearance.js';
 import { GROUPS } from './messages.js';
 import { Segment, glyph, studioButton } from './controls.js';
-import { ANTIGRAVITY_CLI_DIR, ANTIGRAVITY_PLUGIN_DIR, ANTIGRAVITY_TARGETS, antigravityArchive } from './antigravity.js';
+import { ANTIGRAVITY_CLI_DIR, ANTIGRAVITY_PLUGIN_DIR, ANTIGRAVITY_TARGETS, antigravityArchive, antigravityArtPaths } from './antigravity.js';
 import { FestivalShelf, PreviewSheet, ThemeCard, VISION_MODES, VisionFilters, themeDescription, themeDisplayName } from './preview.js';
 
 const SCENES = ['chat', 'controls', 'palette', 'antigravity'];
@@ -66,6 +66,15 @@ async function writeClipboard(text) {
     return true;
   }
   return false;
+}
+
+/** Reads shipped artwork back as bytes, so that an exported plugin carries the full-size pictures. */
+async function loadArt(paths) {
+  return Object.fromEntries(await Promise.all(paths.map(async path => {
+    const response = await fetch(STUDIO_ART[path]);
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return [path, new Uint8Array(await response.arrayBuffer())];
+  })));
 }
 
 function triggerDownload(filename, content, type) {
@@ -531,12 +540,16 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
     }
   }
 
-  function handleAntigravityDownload(target) {
-    const { filename, bytes } = antigravityArchive(target, [draft], {
-      customThemes: state.customThemes, version: STUDIO_VERSION, wallpapers, language: t('exportLanguage'),
-    });
-    const ok = triggerDownload(filename, bytes, 'application/octet-stream');
-    setAntigravityNotice({ error: !ok, text: t(ok ? `ag.${target}.next` : 'downloadFailed', { file: filename }) });
+  async function handleAntigravityDownload(target) {
+    const options = { customThemes: state.customThemes, version: STUDIO_VERSION, wallpapers, language: t('exportLanguage') };
+    try {
+      const art = target === 'app' ? await loadArt(antigravityArtPaths([draft], options)) : {};
+      const { filename, bytes } = antigravityArchive(target, [draft], { ...options, art });
+      const ok = triggerDownload(filename, bytes, 'application/octet-stream');
+      setAntigravityNotice({ error: !ok, text: t(ok ? `ag.${target}.next` : 'downloadFailed', { file: filename }) });
+    } catch {
+      setAntigravityNotice({ error: true, text: t('agArtFailed') });
+    }
   }
 
   async function handleCopyHex(hex) {

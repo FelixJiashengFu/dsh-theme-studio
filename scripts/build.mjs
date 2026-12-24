@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { Script } from 'node:vm';
 import { PACKAGE_ID } from '../src/appearance.js';
 
@@ -25,6 +26,18 @@ for (const name of order) {
   units.push(`\n// src/${name}.js\n${inner.trimEnd()}\n`);
 }
 
-const artifact = `// Generated with npm run build. Do not edit directly.\nwindow.__ModuleLoader__.load({\n  id: ${JSON.stringify(manifest.name)},\n  factory(require) {\n    'use strict';\n    const React = require('react');\n    const h = React.createElement;\n    const STUDIO_VERSION = ${JSON.stringify(manifest.version)};\n    const STUDIO_CSS = ${JSON.stringify(css)};\n${units.join('')}\n    return studioPlugin;\n  },\n});\n`;
+// DSH serves lib/assets from /plugins with an immutable cache, so each name carries
+// the first 12 hex digits of its SHA-1, as the DSH client build does.
+const artReferences = {};
+await rm(new URL('lib/assets/', root), { recursive: true, force: true });
+await mkdir(new URL('lib/assets/festivals/', root), { recursive: true });
+for (const name of (await readdir(new URL('assets/festivals/', root))).filter(name => name.endsWith('.webp')).sort()) {
+  const bytes = await readFile(new URL(`assets/festivals/${name}`, root));
+  const revisioned = `festivals/${name.slice(0, -5)}-${createHash('sha1').update(bytes).digest('hex').slice(0, 12)}.webp`;
+  await writeFile(new URL(`lib/assets/${revisioned}`, root), bytes);
+  artReferences[`festivals/${name}`] = `plugins/${manifest.name}/assets/${revisioned}`;
+}
+
+const artifact = `// Generated with npm run build. Do not edit directly.\nwindow.__ModuleLoader__.load({\n  id: ${JSON.stringify(manifest.name)},\n  factory(require) {\n    'use strict';\n    const React = require('react');\n    const h = React.createElement;\n    const STUDIO_VERSION = ${JSON.stringify(manifest.version)};\n    const STUDIO_CSS = ${JSON.stringify(css)};\n    const STUDIO_ART = Object.fromEntries(Object.entries(${JSON.stringify(artReferences)}).map(([path, reference]) => [path, require.asset(reference)]));\n${units.join('')}\n    return studioPlugin;\n  },\n});\n`;
 new Script(artifact, { filename: 'client.js' });
 await writeFile(new URL('client.js', root), artifact);

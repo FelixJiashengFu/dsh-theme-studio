@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { PRESETS } from '../src/presets.js';
 import { parseImportedTheme } from '../src/state.js';
-import { ANTIGRAVITY_TARGETS, antigravityArchive, antigravityCliFiles, antigravityPluginFiles, antigravityPlugins } from '../src/antigravity.js';
+import { ANTIGRAVITY_TARGETS, antigravityArchive, antigravityArtPaths, antigravityCliFiles, antigravityPluginFiles, antigravityPlugins } from '../src/antigravity.js';
 
 const usage = `Usage: npm run antigravity -- [build | install | uninstall | list] [options]
 
@@ -84,6 +84,11 @@ async function readOptions() {
   };
 }
 
+async function loadArt(choices, theme) {
+  const paths = antigravityArtPaths(choices, theme);
+  return Object.fromEntries(await Promise.all(paths.map(async path => [path, await readFile(join(root, 'assets', path))])));
+}
+
 async function writeAll(directory, files) {
   for (const { path, content } of files) {
     const target = join(directory, path);
@@ -93,8 +98,9 @@ async function writeAll(directory, files) {
 }
 
 async function build({ targets, choices, theme, out, dryRun }) {
+  const art = targets.includes('app') ? await loadArt(choices, theme) : {};
   for (const target of targets) {
-    const { filename, bytes } = antigravityArchive(target, choices, theme);
+    const { filename, bytes } = antigravityArchive(target, choices, { ...theme, art });
     if (!dryRun) await writeAll(out, [{ path: filename, content: bytes }]);
     console.log(`${dryRun ? 'Would write' : 'Wrote'} ${relative(process.cwd(), join(out, filename))} (${Math.ceil(bytes.length / 1024)} KB)`);
   }
@@ -126,9 +132,10 @@ async function installedPlugins() {
 async function install({ targets, choices, theme, dryRun }) {
   if (targets.includes('app')) {
     const previous = await installedPlugins();
+    const pictured = { ...theme, art: await loadArt(choices, theme) };
     const plugins = choices.length > 1
-      ? antigravityPlugins(choices, theme)
-      : [{ name: 'theme-studio', files: antigravityPluginFiles(choices, { ...theme, name: 'theme-studio' }) }];
+      ? antigravityPlugins(choices, pictured)
+      : [{ name: 'theme-studio', files: antigravityPluginFiles(choices, { ...pictured, name: 'theme-studio' }) }];
     if (!dryRun) {
       // Stage beside the plugins folder: the App watches that folder and must never load half a plugin.
       const staging = join(homedir(), '.gemini/config', `.theme-studio-${process.pid}`);

@@ -18,7 +18,7 @@ DSH 左侧栏 **主题**：全界面双模式调色工坊。内置 **56 款** �
 
 ## 节日专题
 
-24 个世界重大节日，每个都有浅色、深色两幅动画画卷。展台把最近的节日排在最前，显示「正在进行」或倒计时。
+24 个世界重大节日，每个都有一幅日景、一幅夜景，共 48 幅 2560×1440 的三维画卷，全部由仓库里的脚本建模、布光并用 Blender 渲染（[`art/`](art/README.md)）。展台把最近的节日排在最前，显示「正在进行」或倒计时。
 
 | 时段 | 节日 |
 | --- | --- |
@@ -76,7 +76,7 @@ npm pack --ignore-scripts
 
 Open **Themes** in the DeepSeek Harness sidebar to explore **56 WCAG-verified light-and-dark presets**, including a **24-festival collection**, pair separate day and night presets, or synthesize custom palettes from three seed colors. Then take any theme to **Antigravity App, CLI, and IDE**.
 
-- **Festival collection**: Christmas, Lunar New Year 2027 (Year of the Goat), Eid, Diwali, Halloween, Hanukkah, and 18 more, each with its own animated light and dark scene. The shelf lists the nearest festival first with a countdown; movable dates are included through 2030.
+- **Festival collection**: Christmas, Lunar New Year 2027 (Year of the Goat), Eid, Diwali, Halloween, Hanukkah, and 18 more, each with a day and a night scene modeled and rendered in Blender at 2560×1440 ([sources](art/README.md)). The shelf lists the nearest festival first with a countdown; movable dates are included through 2030.
 - **Full-surface DSH theming (150+ official tokens)**: surfaces, chat bubbles, composer, menus, sidebar, scrollbars, toasts, file diffs, hover cards, JSON trees, and Shiki syntax highlighting, all through `ctx.theme.overrideTokens`.
 - **Four live preview scenes**: *Chat & Code*, *Cards & UI*, *Palette & WCAG*, and *Antigravity*, with contrast badges and protanopia, deuteranopia, and tritanopia simulation.
 - **Tabbed tuner**: accent harmonies, surface saturation, AAA contrast boost, code syntax style, corners, typography, sidebar finish, day and night pairing, editable custom themes (up to 24), undo and redo, and strict JSON/CSS export and import.

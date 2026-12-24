@@ -1,6 +1,6 @@
-import { blendHex, contrastRatio, luminanceOf } from './color.js';
+import { blendHex, contrastRatio } from './color.js';
 import { hashText, seededRandom } from './hash.js';
-import { festivalMotionCss, festivalPainters } from './festival-art.js';
+import { FESTIVAL_ART } from './festival-art.js';
 
 export const WALLPAPER_SLOTS = ['home', 'chat'];
 
@@ -14,11 +14,29 @@ const motifByPreset = {
   blueprint: 'drafting', 'ink-wash': 'ridges', dunhuang: 'dunes', celadon: 'ridges',
   'palace-gold': 'scallops', 'navy-brass': 'stars', 'cherry-cola': 'bubbles', 'lemon-soda': 'bubbles',
   synthwave: 'horizon', 'coral-reef': 'bubbles',
+  christmas: 'ridges', 'spring-festival-2027': 'scallops', 'lantern-festival': 'bubbles', 'new-year': 'stars',
+  'valentines-day': 'petals', carnival: 'ribbons', holi: 'bubbles', 'st-patricks-day': 'ridges', eid: 'dunes',
+  nowruz: 'scallops', easter: 'petals', songkran: 'bubbles', vesak: 'petals', 'dragon-boat': 'ridges',
+  midsummer: 'ridges', 'inti-raymi': 'ridges', qixi: 'stars', 'mid-autumn': 'arcs', diwali: 'scallops',
+  halloween: 'dunes', 'dia-de-muertos': 'petals', thanksgiving: 'dunes', hanukkah: 'stars', kwanzaa: 'blocks',
 };
 const customMotifs = ['ridges', 'dunes', 'stars', 'ribbons', 'petals', 'scallops', 'bubbles', 'arcs'];
 
+/** Every picture a festival has: the Home and Chat wallpapers, and a small card for the Studio shelf. */
+export const festivalArtPath = (presetId, mode, slot) => `festivals/${presetId}-${mode}-${slot}.webp`;
+
+/**
+ * The rendered picture for a wallpaper slot, or null when the vector art has to
+ * stand in. Chat pictures are muted against the canvas they shipped with, so a
+ * retuned canvas or text color falls back to art that adapts.
+ */
+export function renderedWallpaper(palette, { presetId, mode, slot }) {
+  const art = Object.hasOwn(FESTIVAL_ART, presetId) ? FESTIVAL_ART[presetId][mode] : undefined;
+  if (!art || (slot === 'chat' && (art.canvas !== palette.bg || art.muted !== palette.muted))) return null;
+  return { path: festivalArtPath(presetId, mode, slot), opacity: slot === 'home' ? art.opacity : 0.8 };
+}
+
 export function motifFor(presetId) {
-  if (Object.hasOwn(festivalPainters, presetId)) return presetId;
   return motifByPreset[presetId] ?? customMotifs[hashText(presetId) % customMotifs.length];
 }
 
@@ -176,9 +194,9 @@ const motionCss = [
 /**
  * Renders a 1600×900 SVG backdrop. `home` keeps its subject in the upper half,
  * where Antigravity shows it at full strength; `chat` mutes the same art and
- * clears the reading column. `still` drops the animation, for thumbnails.
+ * clears the reading column.
  */
-export function wallpaperSvg(palette, { presetId, slot, still = false }) {
+export function wallpaperSvg(palette, { presetId, slot }) {
   const strength = slot === 'home' ? 1 : 0.42;
   const tone = (color, amount) => {
     let mixed = blendHex(palette.bg, color, amount * strength);
@@ -190,10 +208,9 @@ export function wallpaperSvg(palette, { presetId, slot, still = false }) {
   };
   const random = seededRandom(hashText(presetId));
   const motif = motifFor(presetId);
-  const light = luminanceOf(palette.bg) > 0.18;
-  const art = (festivalPainters[motif] ?? painters[motif])({ tone, p: palette, random, light });
+  const art = painters[motif]({ tone, p: palette, random });
   const moving = new Set([...art.matchAll(/class="([\w-]+)/g)].map(match => match[1]));
-  const css = still ? '' : [...motionCss, ...festivalMotionCss].filter(rule => moving.has(rule.slice(1, rule.indexOf('{')))).join('');
+  const css = motionCss.filter(rule => moving.has(rule.slice(1, rule.indexOf('{')))).join('');
   const column = slot === 'chat'
     ? `<linearGradient id="column"><stop offset=".1" stop-color="${palette.bg}" stop-opacity="0"/><stop offset=".3" stop-color="${palette.bg}" stop-opacity=".86"/><stop offset=".7" stop-color="${palette.bg}" stop-opacity=".86"/><stop offset=".9" stop-color="${palette.bg}" stop-opacity="0"/></linearGradient><rect width="1600" height="900" fill="url(#column)"/>`
     : '';

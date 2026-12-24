@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
 import { FESTIVAL_PRESETS, nextObservance, upcomingFestivals } from '../src/festivals.js';
-import { festivalPainters } from '../src/festival-art.js';
+import { FESTIVAL_ART } from '../src/festival-art.js';
+import { festivalArtPath } from '../src/wallpaper.js';
 
 const DAY = 86400000;
 const datesOf = id => FESTIVAL_PRESETS.find(preset => preset.id === id).when.dates;
@@ -22,9 +24,36 @@ function easterSunday(year) {
   return iso(Date.UTC(year, Math.floor(n / 31) - 1, (n % 31) + 1));
 }
 
-test('every festival has its own scene and a well-formed schedule', () => {
+/** Reads the size from a lossy WebP header: https://datatracker.ietf.org/doc/html/rfc9649#section-2.5 */
+function webpSize(bytes) {
+  assert.equal(bytes.toString('latin1', 0, 4) + bytes.toString('latin1', 8, 16), 'RIFFWEBPVP8 ');
+  assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, 'the file is complete');
+  return [bytes.readUInt16LE(26) & 0x3FFF, bytes.readUInt16LE(28) & 0x3FFF];
+}
+
+test('every festival ships a day and a night picture, baked for the canvas it has today', async () => {
+  const folder = new URL('../assets/', import.meta.url);
+  const expected = [];
+  for (const { id, ...preset } of FESTIVAL_PRESETS) {
+    for (const mode of ['light', 'dark']) {
+      const { canvas, muted, opacity } = FESTIVAL_ART[id][mode];
+      assert.deepEqual([canvas, muted], [preset[mode].bg, preset[mode].muted], `${id}/${mode} changed color: run art/bake.py again`);
+      assert.ok(opacity >= 0.4 && opacity <= 0.95, `${id}/${mode}`);
+      for (const [slot, size, limit] of [['home', [2560, 1440], 1200], ['chat', [1600, 900], 80], ['card', [800, 450], 160]]) {
+        const path = festivalArtPath(id, mode, slot);
+        const bytes = await readFile(new URL(path, folder));
+        assert.deepEqual(webpSize(bytes), size, path);
+        assert.ok(bytes.length <= limit * 1024, `${path} is ${Math.ceil(bytes.length / 1024)} KB`);
+        expected.push(path.replace('festivals/', ''));
+      }
+    }
+  }
+  assert.deepEqual((await readdir(new URL('festivals/', folder))).sort(), expected.sort(), 'no stray artwork');
+});
+
+test('every festival has a well-formed schedule', () => {
   assert.equal(FESTIVAL_PRESETS.length, 24);
-  assert.deepEqual(Object.keys(festivalPainters).sort(), FESTIVAL_PRESETS.map(({ id }) => id).sort());
+  assert.deepEqual(Object.keys(FESTIVAL_ART), FESTIVAL_PRESETS.map(({ id }) => id));
   for (const { id, group, when } of FESTIVAL_PRESETS) {
     assert.equal(group, 'festival');
     assert.ok(Number.isInteger(when.days) && when.days >= 1, id);
