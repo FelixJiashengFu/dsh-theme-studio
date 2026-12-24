@@ -1,5 +1,6 @@
 """Scene-building helpers on top of kit.py: curves, lathes, flowers, flames, skies, water."""
 
+import sys
 from kit import *
 
 TAU = 2 * np.pi
