@@ -78,6 +78,9 @@ test('the installer only touches its own files and honors recipes, selections, a
   assert.equal((await readdir(join(plugin, 'themes'))).length, 4);
   assert.equal((await readdir(schemes)).length, 5);
 
+  assert.equal((await run('install', '--only', 'festival,neon,neon', '--target', 'app')).code, 0);
+  assert.equal((await readdir(join(plugin, 'themes'))).length, 50, 'a group name selects all of its themes');
+
   const recipe = join(home, 'recipe.json');
   await writeFile(recipe, JSON.stringify(exportThemePayload({ ...DEFAULT_CHOICE, id: 'celadon', darkId: 'deep-space' })));
   assert.equal((await run('install', '--recipe', recipe, '--lang', 'zh')).code, 0);

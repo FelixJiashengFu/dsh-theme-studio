@@ -8,8 +8,11 @@ const ids = [
   'sakura', 'desert-dusk', 'kyoto-matcha', 'nordic-fjord', 'terracotta', 'lavender-dusk',
   'monokai-craft', 'cyber-jade', 'blueprint', 'ink-wash', 'dunhuang', 'celadon',
   'palace-gold', 'navy-brass', 'cherry-cola', 'lemon-soda', 'synthwave', 'coral-reef',
+  'christmas', 'spring-festival-2027', 'lantern-festival', 'new-year', 'valentines-day', 'carnival', 'holi', 'st-patricks-day',
+  'eid', 'nowruz', 'easter', 'songkran', 'vesak', 'dragon-boat', 'midsummer', 'inti-raymi', 'qixi', 'mid-autumn', 'diwali',
+  'halloween', 'dia-de-muertos', 'thanksgiving', 'hanukkah', 'kwanzaa',
 ];
-const groups = ['cool', 'expressive', 'native', 'studio', 'warm'];
+const groups = ['cool', 'expressive', 'festival', 'native', 'studio', 'warm'];
 const modes = ['light', 'dark'];
 const surfaces = ['bg', 'surface', 'raised', 'overlay', 'rail'];
 const statusColors = ['success', 'warn', 'error'];
@@ -35,7 +38,7 @@ function assertContrast(preset, mode, foreground, background, minimum = 4.5) {
   assert.ok(ratio >= minimum, `${preset.id}/${mode} ${foreground} on ${background}: ${ratio.toFixed(3)} < ${minimum}`);
 }
 
-test('ships all 32 ordered preset IDs, preserving the 24 IDs from 3.0 in exact order', () => {
+test('ships all 56 ordered preset IDs, preserving the 24 IDs from 3.0 in exact order', () => {
   assert.ok(Array.isArray(PRESETS));
   assert.deepEqual(PRESETS.map(({ id }) => id), ids);
   assert.equal(PRESETS[0].group, 'native');

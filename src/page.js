@@ -8,7 +8,7 @@ import { MODES, appearanceFor, evaluateContrast, exportCssSnippet, modePresetId,
 import { GROUPS } from './messages.js';
 import { Segment, glyph, studioButton } from './controls.js';
 import { ANTIGRAVITY_CLI_DIR, ANTIGRAVITY_PLUGIN_DIR, ANTIGRAVITY_TARGETS, antigravityArchive } from './antigravity.js';
-import { PreviewSheet, ThemeCard, VISION_MODES, VisionFilters, themeDescription, themeDisplayName } from './preview.js';
+import { FestivalShelf, PreviewSheet, ThemeCard, VISION_MODES, VisionFilters, themeDescription, themeDisplayName } from './preview.js';
 
 const SCENES = ['chat', 'controls', 'palette', 'antigravity'];
 const TUNER_TABS = ['color', 'style', 'craft', 'antigravity'];
@@ -730,6 +730,8 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
           onDownload: handleAntigravityDownload, notice: antigravityNotice,
         }))),
 
+    h(FestivalShelf, { t, mode: hostScheme === 'dark' ? 'dark' : 'light', selectedId: draft.id, onSelect: select }),
+
     h('section', { className: 'tsw__library', 'aria-label': t('gallery') },
       h('div', { className: 'tsw__library-heading' },
         h('div', null,
@@ -755,7 +757,7 @@ export function ThemeStudioPage({ studio, t, useTheme }) {
           h('span', { className: 'tsw__visually-hidden' }, t('search')),
           h('input', {
             ref: searchRef, type: 'search', value: query, maxLength: 100,
-            placeholder: t('searchPrompt'), onChange: event => setQuery(event.target.value),
+            placeholder: t('searchPrompt', { count: allItems.length }), onChange: event => setQuery(event.target.value),
           })),
         h('span', { className: 'tsw__select-wrap' },
           h('select', { value: category, 'aria-label': t('category'), onChange: event => setCategory(event.target.value) },

@@ -123,17 +123,17 @@ test('exports follow tuning, split pairing, and custom themes, and never reuse a
   assert.ok(plain.every(({ path, content }) => !/-(home|chat)\.svg$/.test(path) && !content.includes('"wallpapers"')));
 });
 
-test('the library exports as one 64-theme bundle per target without duplicate files', () => {
+test('the library exports as one 112-theme bundle per target without duplicate files', () => {
   const choices = PRESETS.map(({ id }) => ({ id }));
-  assert.equal(antigravityPluginFiles(choices).filter(({ path }) => path.startsWith('themes/')).length, 64);
-  assert.equal(antigravityCliFiles(choices).length, 64);
+  assert.equal(antigravityPluginFiles(choices).filter(({ path }) => path.startsWith('themes/')).length, 112);
+  assert.equal(antigravityCliFiles(choices).length, 112);
   const names = antigravityCliFiles(choices).map(({ content }) => JSON.parse(content).name);
-  assert.equal(new Set(names).size, 64, 'the CLI saves the active scheme by name, so names must be unique');
+  assert.equal(new Set(names).size, 112, 'the CLI saves the active scheme by name, so names must be unique');
 
   const vsix = antigravityVsixFiles(choices, { version: '4.0.0' });
   const paths = new Set(vsix.map(({ path }) => path));
   const { contributes, publisher, name, version } = JSON.parse(vsix.find(({ path }) => path === 'extension/package.json').content);
-  assert.equal(contributes.themes.length, 64);
+  assert.equal(contributes.themes.length, 112);
   for (const theme of contributes.themes) {
     assert.ok(paths.has(theme.path.replace('./', 'extension/')));
     assert.equal(theme.uiTheme, theme.id.endsWith('-light') ? 'vs' : 'vs-dark');
@@ -158,15 +158,16 @@ test('wallpapers are small, stable, self-contained, and stop moving on request',
       const palette = previewPalette(choice, mode);
       const svg = wallpaperSvg(palette, { presetId: id, slot });
       assert.equal(svg, wallpaperSvg(palette, { presetId: id, slot }), 'the same theme always draws the same art');
-      assert.ok(svg.length < 64 * 1024, `${id}/${mode}/${slot} is ${svg.length} characters`);
+      assert.ok(svg.length < 128 * 1024, `${id}/${mode}/${slot} is ${svg.length} characters`);
       assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 1600 900"/);
-      assert.match(svg, /prefers-reduced-motion:reduce/);
+      assert.equal(svg.includes('@keyframes'), svg.includes('prefers-reduced-motion:reduce'), `${id} can hold still`);
       assert.doesNotMatch(svg, /<script|<foreignObject|<iframe|<image|@import|\bon\w+=|href=|NaN|undefined/i);
       assert.doesNotMatch(svg.replace('http://www.w3.org/2000/svg', ''), /https?:/);
       if (slot === 'chat') for (const [color] of svg.matchAll(/#[0-9A-F]{6}/g)) readable(palette.muted, color, `${id}/${mode} text on chat art`);
-      const used = [...svg.matchAll(/class="(\w+)/g)].map(match => match[1]);
+      const used = [...svg.matchAll(/class="([\w-]+)/g)].map(match => match[1]);
       for (const name of used) assert.ok(svg.includes(`.${name}{`), `${id} animates .${name}`);
       seen.add(svg);
+      assert.doesNotMatch(wallpaperSvg(palette, { presetId: id, slot, still: true }), /<style|@keyframes/);
     }
   }
   assert.equal(seen.size, everyTheme.length * WALLPAPER_SLOTS.length);

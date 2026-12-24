@@ -14,9 +14,9 @@ const usage = `Usage: npm run antigravity -- [build | install | uninstall | list
   build       Write the App plugin, CLI schemes, and IDE .vsix to dist/antigravity (default)
   install     Copy the App plugin and CLI schemes into ~/.gemini
   uninstall   Remove what install added
-  list        Show preset IDs
+  list        Show preset IDs and groups
 
-  --only <ids>        Comma-separated preset IDs, such as kyoto-matcha,ink-wash
+  --only <names>      Comma-separated preset IDs or groups, such as christmas,festival
   --recipe <file>     Use a JSON recipe downloaded from Theme Studio, with its tuning
   --lang <en|zh>      Language of theme names (default: en)
   --target <targets>  app,cli,ide (install supports app and cli)
@@ -72,9 +72,10 @@ async function readOptions() {
     customThemes = imported.customThemes;
   } else if (values.only) {
     const ids = [...new Set(values.only.split(',').map(id => id.trim()).filter(Boolean))];
-    const missing = ids.filter(id => !PRESETS.some(preset => preset.id === id));
-    if (missing.length || !ids.length) fail(`Unknown preset: ${missing.join(', ') || values.only}. Run "list" to see the IDs.`);
-    choices = ids.map(id => ({ id }));
+    const matches = name => PRESETS.filter(({ id, group }) => id === name || group === name);
+    const missing = ids.filter(name => !matches(name).length);
+    if (missing.length || !ids.length) fail(`Unknown preset or group: ${missing.join(', ') || values.only}. Run "list" to see them.`);
+    choices = [...new Set(ids.flatMap(matches))].map(({ id }) => ({ id }));
   }
   const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   return {
@@ -167,5 +168,5 @@ async function uninstall({ targets, dryRun }) {
 }
 
 const options = await readOptions();
-if (options.command === 'list') for (const { id, copy } of PRESETS) console.log(`${id.padEnd(16)} ${copy.en.name} / ${copy.zh.name}`);
+if (options.command === 'list') for (const { id, group, copy } of PRESETS) console.log(`${id.padEnd(22)} ${group.padEnd(11)} ${copy.en.name} / ${copy.zh.name}`);
 else await ({ build, install, uninstall })[options.command](options);

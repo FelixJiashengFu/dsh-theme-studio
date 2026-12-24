@@ -18,7 +18,10 @@ test('theme search supports names, descriptions, mood tags, and accents of eithe
 });
 
 test('favorites, categories, and custom themes intersect cleanly', () => {
-  assert.equal(select().length, 32);
+  assert.equal(select().length, 56);
+  assert.equal(select({ category: 'festival' }).length, 24);
+  assert.deepEqual(select({ query: '羊年' }), ['spring-festival-2027']);
+  assert.deepEqual(select({ query: 'chuseok' }), ['mid-autumn']);
   assert.deepEqual(select({ favoritesOnly: true, favorites: ['aurora', 'forest'], category: 'expressive' }), ['aurora']);
   assert.deepEqual(select({ favoritesOnly: true, favorites: ['aurora'], query: '森林静绿' }), []);
 
@@ -27,7 +30,7 @@ test('favorites, categories, and custom themes intersect cleanly', () => {
   assert.deepEqual(select({ query: 'oolong', customThemes: [custom] }), ['custom-tea001']);
 });
 
-test('each locale exposes the exact same UI keys and all 32 preset messages', () => {
+test('each locale exposes the exact same UI keys and all 56 preset messages', () => {
   assert.deepEqual(Object.keys(studioDictionaries.en), Object.keys(studioDictionaries.zh));
   for (const { id, copy } of PRESETS) {
     for (const language of ['en', 'zh']) {

@@ -8,7 +8,7 @@ const manifest = JSON.parse(await read('package.json'));
 if (manifest.name !== PACKAGE_ID) throw new Error(`The override owner must be ${manifest.name}`);
 const css = await read('src/studio.css');
 const order = [
-  'presets', 'color', 'hash', 'interop', 'state', 'appearance', 'zip', 'wallpaper', 'antigravity',
+  'festivals', 'presets', 'color', 'hash', 'interop', 'state', 'appearance', 'zip', 'festival-art', 'wallpaper', 'antigravity',
   'messages', 'controls', 'preview', 'page', 'entry',
 ];
 

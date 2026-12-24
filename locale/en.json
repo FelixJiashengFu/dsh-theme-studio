@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Theme Studio",
-    "description": "Open Themes in the sidebar to explore 32 light-and-dark presets, pair separate day and night themes, or synthesize custom WCAG-safe palettes. Compare Chat & Code, Cards & UI, Palette & WCAG, and Antigravity scenes, with color vision simulation, while tuning 150+ DSH tokens from bubbles and sidebars to file diffs and code syntax. Export themes to Antigravity App, CLI, and IDE, or import an Antigravity theme. Works completely offline and cleans up after itself when disabled.",
+    "description": "Open Themes in the sidebar to explore 56 light-and-dark presets, including a 24-festival collection from Christmas to Lunar New Year 2027, pair separate day and night themes, or synthesize custom WCAG-safe palettes. Compare Chat & Code, Cards & UI, Palette & WCAG, and Antigravity scenes, with color vision simulation, while tuning 150+ DSH tokens from bubbles and sidebars to file diffs and code syntax. Export themes to Antigravity App, CLI, and IDE, or import an Antigravity theme. Works completely offline and cleans up after itself when disabled.",
     "detail": "docs/DETAIL.md"
   }
 }

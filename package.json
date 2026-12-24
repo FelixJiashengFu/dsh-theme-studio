@@ -3,7 +3,7 @@
   "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Bilingual Theme Studio for DeepSeek Harness: 32 light/dark presets, day/night pairing, a WCAG-safe palette creator, and export to Antigravity App, CLI, and IDE.",
+  "description": "Bilingual Theme Studio for DeepSeek Harness: 56 light/dark presets with a 24-festival collection, day/night pairing, a WCAG-safe palette creator, and export to Antigravity App, CLI, and IDE.",
   "engines": { "dsh": "^0.3.0-rc.4" },
   "exports": {
     ".": "./index.js",

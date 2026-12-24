@@ -3,6 +3,19 @@ import { glyph } from './controls.js';
 import { presetFor } from './state.js';
 import { antigravityAppTheme } from './antigravity.js';
 import { wallpaperSvg } from './wallpaper.js';
+import { upcomingFestivals } from './festivals.js';
+
+const festivalArtCache = new Map();
+
+/** A festival scene as a CSS image. Only the featured card animates; the rest are stills. */
+function festivalArt(preset, mode, still = true) {
+  const key = `${preset.id}-${mode}-${still}`;
+  if (!festivalArtCache.has(key)) {
+    const svg = wallpaperSvg(previewPalette({ id: preset.id }, mode), { presetId: preset.id, slot: 'home', still });
+    festivalArtCache.set(key, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  }
+  return festivalArtCache.get(key);
+}
 
 function paletteVariables(palette) {
   const vars = {};
@@ -189,6 +202,9 @@ export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], h
             : h('span', { className: 'tsw__visually-hidden' }, `${t(label)} ${palette[role]}`))),
       h('span', { className: 'tsw__sheet-grade', title: `${t('contrastText')} ${report.text.ratio.toFixed(1)}:1` },
         report.text.grade))),
+  scene !== 'antigravity' && presetFor(modePreset, customThemes).group === 'festival' && h('div', {
+    className: 'tsw__sheet-art', 'aria-hidden': true, style: { backgroundImage: festivalArt(presetFor(modePreset), mode) },
+  }),
   scene === 'controls'
     ? renderControlsScene(t)
     : scene === 'palette'
@@ -196,6 +212,36 @@ export function PreviewSheet({ value, mode, scene = 'chat', customThemes = [], h
       : scene === 'antigravity'
         ? h(AntigravityScene, { value, mode, customThemes, wallpapers, t })
         : renderChatScene(t));
+}
+
+const FEATURED_FESTIVALS = 5;
+
+export function FestivalShelf({ t, mode, selectedId, onSelect }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const festivals = React.useMemo(() => upcomingFestivals(), []);
+  const dateFormat = React.useMemo(() => new Intl.DateTimeFormat(t('exportLanguage') === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' }), [t]);
+  const listId = React.useId();
+  const countdown = ({ active, daysUntil }) => {
+    if (active) return t('festivalNow');
+    return daysUntil === 1 ? t('festivalTomorrow') : t('festivalIn', { days: daysUntil });
+  };
+  return h('section', { className: 'tsw__festivals', 'aria-label': t('festivalTitle') },
+    h('div', { className: 'tsw__library-heading' },
+      h('div', null,
+        h('h2', null, t('festivalTitle')),
+        h('p', null, t('festivalHelp', { count: festivals.length }))),
+      studioButton(expanded ? t('festivalLess') : t('festivalAll', { count: festivals.length }), {
+        'aria-expanded': expanded, 'aria-controls': listId, onClick: () => setExpanded(!expanded),
+      })),
+    h('ul', { className: 'tsw__festival-grid', id: listId }, (expanded ? festivals : festivals.slice(0, FEATURED_FESTIVALS)).map(({ preset, observance }, index) =>
+      h('li', { key: preset.id, 'data-featured': index === 0 ? '' : undefined },
+        h('button', { type: 'button', className: 'tsw__festival', 'aria-pressed': selectedId === preset.id, onClick: event => onSelect(preset.id, event.currentTarget) },
+          h('span', { className: 'tsw__festival-art', 'aria-hidden': true, style: { backgroundImage: festivalArt(preset, mode, index !== 0) } }),
+          h('span', { className: 'tsw__festival-copy' },
+            h('strong', null, t(`name.${preset.id}`)),
+            observance && h('span', { className: 'tsw__festival-when', 'data-active': observance.active ? '' : undefined }, countdown(observance)),
+            observance && h('span', { className: 'tsw__festival-date', title: preset.when.sighted ? t('festivalSighted') : undefined }, dateFormat.format(observance.date)),
+            index === 0 && h('span', { className: 'tsw__festival-date' }, t(`description.${preset.id}`))))))));
 }
 
 export function ThemeCard({ item, t, selected, pairedDark, applied, favorite, onSelect, onFavorite, onDelete }) {

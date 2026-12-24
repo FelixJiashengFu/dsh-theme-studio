@@ -2,7 +2,7 @@ import { PRESETS } from './presets.js';
 
 export const STUDIO_NS = 'themeStudio';
 export const PANEL_ID = 'theme-studio';
-export const GROUPS = ['native', 'warm', 'cool', 'studio', 'expressive', 'custom'];
+export const GROUPS = ['native', 'warm', 'cool', 'studio', 'expressive', 'festival', 'custom'];
 
 const messages = {
   en: {
@@ -66,10 +66,13 @@ const messages = {
     'error.trial': 'Could not start the trial. Your applied theme has not changed.',
     'error.apply': 'Could not apply this theme. Your saved choice has not changed.',
     'error.revert': 'Could not end the trial. Try again, or refresh to restore the saved theme.',
-    gallery: 'Theme library', search: 'Search themes', searchPrompt: 'Search 32+ themes, moods, or #hex… (/)',
+    gallery: 'Theme library', search: 'Search themes', searchPrompt: 'Search {count} themes, moods, or #hex… (/)',
     category: 'Theme category', all: 'All styles',
     'group.native': 'Original', 'group.warm': 'Warm', 'group.cool': 'Cool',
-    'group.studio': 'Editorial', 'group.expressive': 'Expressive', 'group.custom': 'My themes',
+    'group.studio': 'Editorial', 'group.expressive': 'Expressive', 'group.festival': 'Festivals', 'group.custom': 'My themes',
+    festivalTitle: 'Festival collection', festivalHelp: '{count} celebrations from around the world, each with its own scene. Nearest first.',
+    festivalNow: 'On now', festivalTomorrow: 'Tomorrow', festivalIn: 'In {days} days', festivalAll: 'Show all {count}', festivalLess: 'Show fewer',
+    festivalSighted: 'Local moon sighting can move this by a day.',
     favorites: 'Favorites', recentLabel: 'Recent',
     noFavorites: 'Save a theme with its star to see it here.',
     noCustom: 'Create a custom palette in Mix & Share to see it here.',
@@ -173,10 +176,13 @@ const messages = {
     'error.trial': '未能开始试用，当前应用的主题没有改变。',
     'error.apply': '未能应用此主题，保存的选择没有改变。',
     'error.revert': '未能结束试用。请再试一次，或刷新以恢复保存的主题。',
-    gallery: '主题库', search: '搜索主题', searchPrompt: '搜索 32+ 款主题、氛围关键词或 #色值… (按 /)',
+    gallery: '主题库', search: '搜索主题', searchPrompt: '搜索 {count} 款主题、氛围关键词或 #色值… (按 /)',
     category: '主题分类', all: '所有风格',
     'group.native': '原生', 'group.warm': '暖色', 'group.cool': '冷色',
-    'group.studio': '编辑风', 'group.expressive': '个性风格', 'group.custom': '我的主题',
+    'group.studio': '编辑风', 'group.expressive': '个性风格', 'group.festival': '节日', 'group.custom': '我的主题',
+    festivalTitle: '节日专题', festivalHelp: '{count} 个世界重大节日，各有专属画卷，按临近日期排列。',
+    festivalNow: '正在进行', festivalTomorrow: '明天', festivalIn: '还有 {days} 天', festivalAll: '展开全部 {count} 款', festivalLess: '收起',
+    festivalSighted: '以当地见月公告为准，可能相差一天。',
     favorites: '收藏', recentLabel: '最近使用',
     noFavorites: '点主题旁的星标，即可在这里快速找到它。',
     noCustom: '在「工坊与分享」中混色保存后，你的自定义主题会出现在这里。',

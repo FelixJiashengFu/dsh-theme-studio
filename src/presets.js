@@ -1,3 +1,5 @@
+import { FESTIVAL_PRESETS } from './festivals.js';
+
 // The default swatches approximate the native DSH theme for preview; they are not an override.
 export const PRESETS = [
   {
@@ -544,4 +546,5 @@ export const PRESETS = [
       zh: { name: '珊瑚礁', description: '泻湖青绿衬着鲜活珊瑚，由浅滩潜入深海。' },
     },
   },
+  ...FESTIVAL_PRESETS,
 ];

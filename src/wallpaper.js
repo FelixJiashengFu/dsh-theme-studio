@@ -1,5 +1,6 @@
-import { blendHex, contrastRatio } from './color.js';
+import { blendHex, contrastRatio, luminanceOf } from './color.js';
 import { hashText, seededRandom } from './hash.js';
+import { festivalMotionCss, festivalPainters } from './festival-art.js';
 
 export const WALLPAPER_SLOTS = ['home', 'chat'];
 
@@ -17,6 +18,7 @@ const motifByPreset = {
 const customMotifs = ['ridges', 'dunes', 'stars', 'ribbons', 'petals', 'scallops', 'bubbles', 'arcs'];
 
 export function motifFor(presetId) {
+  if (Object.hasOwn(festivalPainters, presetId)) return presetId;
   return motifByPreset[presetId] ?? customMotifs[hashText(presetId) % customMotifs.length];
 }
 
@@ -174,9 +176,9 @@ const motionCss = [
 /**
  * Renders a 1600×900 SVG backdrop. `home` keeps its subject in the upper half,
  * where Antigravity shows it at full strength; `chat` mutes the same art and
- * clears the reading column.
+ * clears the reading column. `still` drops the animation, for thumbnails.
  */
-export function wallpaperSvg(palette, { presetId, slot }) {
+export function wallpaperSvg(palette, { presetId, slot, still = false }) {
   const strength = slot === 'home' ? 1 : 0.42;
   const tone = (color, amount) => {
     let mixed = blendHex(palette.bg, color, amount * strength);
@@ -187,12 +189,15 @@ export function wallpaperSvg(palette, { presetId, slot }) {
     return mixed;
   };
   const random = seededRandom(hashText(presetId));
-  const art = painters[motifFor(presetId)]({ tone, p: palette, random });
-  const css = motionCss.filter(rule => art.includes(rule.slice(1, rule.indexOf('{')))).join('');
+  const motif = motifFor(presetId);
+  const light = luminanceOf(palette.bg) > 0.18;
+  const art = (festivalPainters[motif] ?? painters[motif])({ tone, p: palette, random, light });
+  const moving = new Set([...art.matchAll(/class="([\w-]+)/g)].map(match => match[1]));
+  const css = still ? '' : [...motionCss, ...festivalMotionCss].filter(rule => moving.has(rule.slice(1, rule.indexOf('{')))).join('');
   const column = slot === 'chat'
     ? `<linearGradient id="column"><stop offset=".1" stop-color="${palette.bg}" stop-opacity="0"/><stop offset=".3" stop-color="${palette.bg}" stop-opacity=".86"/><stop offset=".7" stop-color="${palette.bg}" stop-opacity=".86"/><stop offset=".9" stop-color="${palette.bg}" stop-opacity="0"/></linearGradient><rect width="1600" height="900" fill="url(#column)"/>`
     : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">`
-    + `<style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>`
+    + (css ? `<style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>` : '')
     + `<rect width="1600" height="900" fill="${palette.bg}"/>${art}${column}</svg>\n`;
 }
